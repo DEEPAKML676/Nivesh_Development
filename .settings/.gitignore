@@ -1,0 +1,16 @@
+# OS files
+.DS_Store
+Thumbs.db
+
+# Java / Web
+*.class
+*.war
+*.jar
+target/
+
+# Eclipse / STS (if used)
+.settings/
+.metadata/
+
+# Node (if any frontend)
+node_modules/
