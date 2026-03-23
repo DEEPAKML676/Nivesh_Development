@@ -1,0 +1,5 @@
+package com.nivesh.service.login;
+
+public interface INewsService {
+
+}

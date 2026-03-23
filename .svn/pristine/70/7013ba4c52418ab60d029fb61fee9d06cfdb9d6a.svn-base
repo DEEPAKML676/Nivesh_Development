@@ -1,0 +1,106 @@
+<%@ page language="java" contentType="text/html; charset=ISO-8859-1"
+	pageEncoding="ISO-8859-1"%>
+<%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core"%>
+<%@ taglib prefix="form" uri="http://www.springframework.org/tags/form"%>
+<!DOCTYPE html PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN" "http://www.w3.org/TR/html4/loose.dtd">
+<html ng-app="myApp">
+<head>
+<link href="<c:url value="/resources/css/graph.css"/>" rel="stylesheet">
+<meta http-equiv="Content-Type" content="text/html; charset=ISO-8859-1">
+</head>
+<body>
+	<!-- Content Wrapper. Contains page content -->
+	<div class="wrapper">
+		<!-- Content Header (Page header) -->
+		<div class="page-header"
+			style="margin-top: -5px; margin-left: 20px; margin-bottom: -10px">
+			<h3>MARKET-STATS</h3>
+		</div>
+		<section class="content">
+		<h3 style="color: blue; margin-left: 20px; font-weight: bolder;">${Map.Headings}</h3>
+		<div class="col-md-9">
+			<table class="table table-bordered table-hover">
+				<thead>
+					<tr>
+						<th>Company Name</th>
+						<th>Price(Rs.)</th>
+						<th>Change (%)</th>
+					</tr>
+				</thead>
+				<tbody>
+					<c:forEach items="${Map.GainerORLoser}" var="data">
+						<tr>
+							<td><a
+								href="${pageContext.request.contextPath}/graphpattern/graph/selectCompny?companyName=${data.companyName }"><c:out
+										value="${data.companyName}" /></a></td>
+							<td><c:out value="${data.closePrice}" /></td>
+
+								<c:if test="${data.percentageVariation <=0}">
+								<td style="color: red;">&#9660; <c:out
+										value="${data.percentageVariation}%" /></td>
+							</c:if>
+							<c:if test="${data.percentageVariation >0 }">
+								<td style="color: green;">&#9650; <c:out
+										value="${data.percentageVariation}%" /></td>
+							</c:if>
+							
+
+						</tr>
+					</c:forEach>
+				</tbody>
+			</table>
+		</div>
+		<div class="box5 col-md-3">
+			<form:form method="POST" name="form"
+				action="${pageContext.request.contextPath}/graphpattern/gainerAndLoserdisplay"
+				modelAttribute="gainerAndLosserCommand">
+				<h1
+					style="font-size: 20px; font-weight: bold; margin-top: 5px; text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.3);">MARKET
+					STATS</h1>
+				<div class="col-md-12">
+					<form:select path='durationRange' class='form-control'>
+						<!-- <option value="G_Today">Gainers Today</option> -->
+						<form:option value="G_1Day" label="Gainers Over 1-Day" />
+						<form:option value="G_1Week" label="Gainers Over 1-Week" />
+						<form:option value="G_1Month" label="Gainers Over 1-Month" />
+						<form:option value="G_6Month" label="Gainers Over 6-Month" />
+						<form:option value="G_1Year" label="Gainers Over 1-Year" />
+
+						<!-- 	<form:option value="L_Today">Losers Today</form:option> -->
+						<form:option value="L_1Day" label="Losers Over 1-Day" />
+						<form:option value="L_1Week" label="Losers Over 1-Week" />
+						<form:option value="L_1Month" label="Losers Over 1-Month" />
+						<form:option value="L_6Month" label="Losers Over 6-Month" />
+						<form:option value="L_1Year" label="Losers Over 1-Year" />
+					</form:select>
+				</div>
+
+				<div class="col-md-12" style="margin-top: 10px">
+					<form:select path='priceRange' class='form-control'>
+						<form:option value="00 to 01" label="BSE (Rs 0 to 1)"></form:option>
+						<form:option value="01 to 02" label="BSE (Rs 1 to 2)"></form:option>
+						<form:option value="02 to 05" label="BSE (Rs 2 to 5)"></form:option>
+						<form:option value="05 to 10" label="BSE (Rs 5 to 10)"></form:option>
+						<form:option value="10 to 20" label="BSE (Rs 10 to 20)"></form:option>
+						<form:option value="20 to 99" label="BSE (Above Rs 20)"></form:option>
+					</form:select>
+				</div>
+
+
+				<div class="col-md-9" style="margin-top: 10px">
+					<form:select path='indexRange' class='form-control'>
+						<form:option value="10" label="10 results"></form:option>
+						<form:option value="25" label="25 results"></form:option>
+						<form:option value="50" label="50 results"></form:option>
+						<form:option value="100" label="100 results"></form:option>
+					</form:select>
+				</div>
+				<div class='col-md-3' style="margin-top: 8px">
+					<button type="submit" class="btn btn-primary pull-right">GO</button>
+				</div>
+			</form:form>
+		</div>
+		</section>
+	</div>
+</body>
+</html>

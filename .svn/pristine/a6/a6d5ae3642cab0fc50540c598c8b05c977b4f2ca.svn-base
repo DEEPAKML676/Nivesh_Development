@@ -1,0 +1,183 @@
+'use strict';
+
+App.controller(
+		'PortfolioController',
+		[
+		 '$scope',
+		 'PortfolioService',
+		 function($scope, PortfolioService) { 
+			 $scope.sharess = $scope.sharess;
+			 $scope.show1=false;
+			 $scope.show_1=false;
+			 $scope.show_2=false;
+
+			 $scope.checkIfEnterKeyWasPressed = function($event){
+				 var keyCode = $event.which || $event.keyCode;
+				 if (keyCode === 13) {
+					 $scope.searchName();
+				 }
+			 }
+
+			 $scope.searchName = function() {
+				 var companyNameList = $scope.scname;
+
+				 PortfolioService
+				 .getCompanyName(companyNameList)
+				 .then(
+						 function(response) {
+
+							 $scope.suggestions = [];
+
+							 var maxSuggestionListLength = 0;
+
+							 $scope.suggestionList = response;
+
+							 for (var i = 0; i < $scope.suggestionList.length; i++) {
+
+								 var companyListSuggestions = $scope.suggestionList[i];
+								 $scope.suggestions
+								 .push(companyListSuggestions);
+
+								 maxSuggestionListLength += 1;
+
+								 if (maxSuggestionListLength == 6) {
+
+									 break;
+								 }
+
+								 $scope.show_1=true;
+							 }
+						 },
+						 function(errResponse) {
+							 console
+							 .error('Error while fetching company');
+						 });
+			 }
+
+
+
+			 $scope.companyList=[];
+			 $scope.addStock = function (selectedCompany) {
+				 $scope.show_2=true;
+				 var status=true;	
+				 if($scope.companyList.length>=1){
+					 for(var i=0;i<$scope.companyList.length;i++){
+						 if($scope.companyList[i]===selectedCompany){
+							 status=false;
+							 alert("Company already added");
+						 }
+					 }
+				 }
+				 if(status){
+					 $scope.companyList.push(selectedCompany);
+
+				 }
+			 };
+
+
+			 $scope.removeCompany = function (Company) {
+				 var index = $scope.companyList.indexOf(Company);
+				 $scope.companyList.splice(index, 1); 
+				 if ($scope.companyList.length==0) {
+					 $scope.show_2=false;
+				 }
+			 };
+
+
+
+
+
+			 //here i change on 18 jan add one more arg
+			 $scope.companyList=[];
+			 $scope.sellStock = function (selectedCompany,selectedpid,quantity) {
+
+				 $scope.show1=true;
+
+				 $scope.p_id = selectedpid;
+				 $scope.sharess = quantity;
+
+
+				 var status=true;	
+				 if($scope.companyList.length>=1){
+					 for(var i=0;i<$scope.companyList.length;i++){
+						 if($scope.companyList[i]===selectedCompany){
+							 status=false;
+							 alert("Company already added one");
+						 }
+					 }
+				 }
+				 if(status){
+
+					 $scope.companyList.push(selectedCompany);
+
+				 }
+
+
+			 };
+
+			 $scope.checkList = function checkList() {
+				 if ($scope.selection.length == 0) {
+					 return true;	
+				 } else if ($scope.selection.length == 1) {
+					 return false;
+				 }else{
+					 alert("You Can't Sell Multiple Stock at a time........")
+					 return true;					
+				 }
+			 }
+
+
+			 //from here 7jan  
+			 $scope.selection=[];
+			 $scope.toggleSelection = function toggleSelection(subject) {
+				
+				 var idx = $scope.selection.indexOf(subject);
+
+				 // is currently selected
+				 if (idx > -1) {
+					 $scope.selection.splice(idx, 1);
+				 }
+
+				 // is newly selected
+				 else {
+					 $scope.selection.push(subject);
+				 }
+				 $scope.flag=subject;
+			 };
+		 }
+		 ])  ; 
+
+
+
+//This is for Datepicker... Added by Sunil Gauswami
+App.directive('uiDate', function() {
+    return {
+      require: '?ngModel',
+      link: function($scope, element, attrs, controller) {
+        var originalRender, updateModel, usersOnSelectHandler;
+        if ($scope.uiDate == null) $scope.uiDate = {};
+        if (controller != null) {
+          updateModel = function(value, picker) {
+            return $scope.$apply(function() {
+              return controller.$setViewValue(element.datepicker("getDate"));
+            });
+          };
+          if ($scope.uiDate.onSelect != null) {
+            usersOnSelectHandler = $scope.uiDate.onSelect;
+            $scope.uiDate.onSelect = function(value, picker) {
+              updateModel(value);
+              return usersOnSelectHandler(value, picker);
+            };
+          } else {
+            $scope.uiDate.onSelect = updateModel;
+          }
+          originalRender = controller.$render;
+          controller.$render = function() {
+            originalRender();
+            return element.datepicker("setDate", controller.$viewValue);
+          };
+        }
+        return element.datepicker($scope.uiDate);
+      }
+    };
+  });

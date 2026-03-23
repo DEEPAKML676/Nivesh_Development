@@ -1,0 +1,11 @@
+package com.nivesh.exception;
+
+public class SigninException extends BaseException {
+
+	public SigninException(String errCode,String message) {
+		super(errCode,message);
+	}
+//	public SigninException(String errCode) {
+//		super(errCode);
+//	}
+}

@@ -1,0 +1,228 @@
+package com.nivesh.controller.dashboard;
+
+import java.sql.Date;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+import javax.annotation.Resource;
+import javax.servlet.http.HttpServletRequest;
+import javax.servlet.http.HttpSession;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.ModelMap;
+import org.springframework.web.bind.annotation.ModelAttribute;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestMethod;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.ResponseBody;
+
+import com.nivesh.bo.AccuracyBO;
+import com.nivesh.bo.DailyPatternReportBO;
+import com.nivesh.bo.GainerLoserBO;
+import com.nivesh.bo.LiveBSESensexBO;
+import com.nivesh.bo.UserSessionBO;
+import com.nivesh.command.dashboard.ContactUsCommand;
+import com.nivesh.controller.login.LoginController;
+import com.nivesh.service.company.ICompanyService;
+import com.nivesh.service.dashboard.IDashboardServices;
+import com.nivesh.util.ICache;
+
+@Controller
+@RequestMapping("/dashboard")
+public class DashboardController {
+
+	public static final String HOME="home",PATTERN_ACCURACY="accuracuCheck", ABOUTUS="aboutUsHome", CONTACTUS="contactUsHome", SUBSCRIPTION="subscriptionHome";
+
+	@Autowired
+	IDashboardServices iDashboardServices;
+	
+	@Autowired
+	ICompanyService iCompanyService;
+	
+	@Resource(name="parameterCache")
+	ICache icache;
+	
+	@Autowired
+	ICompanyService icompanyService;
+
+	/*PURPOSE: FOR LOAD  HOME PAGE	
+	 *CREATED BY: SUNIL GAUSWAMI 
+	 *PARAMETER: NA
+	 *OUTPUT: RETURN NAME OF JSP VAR */
+	@RequestMapping(value="/home/home",method=RequestMethod.GET)
+
+	public String mainHome(HttpServletRequest request,ModelMap map){
+		
+		List<LiveBSESensexBO> liveBSEList = icompanyService.getTickerData();
+		int numberofCompany = LoginController.NUMBEROF_COMPNY_FOR_HIGHLIGHT;
+		List<DailyPatternReportBO> dailyPatternReportBOs = icompanyService.getHilightesCompanyData(numberofCompany);
+		Map<String,List<GainerLoserBO>> gainerLoserMap = icompanyService.getGainerLosserData();
+		Map<String, Object> model = new HashMap<String, Object>();
+		model.put("LiveBSE", liveBSEList);
+		model.put("DailyHighlight", dailyPatternReportBOs);
+		model.putAll(gainerLoserMap);
+		map.addAttribute("Model", model);
+		return HOME;
+	}
+
+	@RequestMapping(value="/accuracy",method=RequestMethod.GET)
+	public String accuracyChecking(HttpServletRequest request,ModelMap map){
+		
+		List<AccuracyBO> accuracyList=new ArrayList<>();
+		accuracyList=iDashboardServices.getaccuracyList();
+		Date accdate=accuracyList.get(accuracyList.size()-1).getAccdate();
+		map.addAttribute("Accuracy_List",accuracyList);
+		map.addAttribute("accDate", accdate);
+		return PATTERN_ACCURACY;
+	}
+	/*PURPOSE: FOR LOADABOUT US PAGE	
+	 *CREATED BY: SUNIL GAUSWAMI 
+	 *PARAMETER: NA
+	 *OUTPUT: RETURN NAME OF JSP VAR */
+	@RequestMapping(value="/aboutus/home",method=RequestMethod.GET)
+	public String aboutUsHome(HttpServletRequest request){
+		return ABOUTUS;
+	}
+
+	/*PURPOSE: FOR LOAD CONTACT US PAGE	
+	 *CREATED BY: SUNIL GAUSWAMI 
+	 *PARAMETER: NA
+	 *OUTPUT: RETURN NAME OF JSP VAR */
+	@RequestMapping(value="/contactus/home",method=RequestMethod.GET)
+	public String contactUsHome(HttpServletRequest request){
+		return CONTACTUS;
+	}
+
+	/*PURPOSE: FOR LOAD SUBSCRIPTION HOME PAGE	
+	 *CREATED BY: SUNIL GAUSWAMI 
+	 *PARAMETER: NA
+	 *OUTPUT: RETURN NAME OF JSP VAR */
+	@RequestMapping(value="/subscribe/home",method=RequestMethod.GET)
+	public String subscriptionHome(ModelMap modelMap, HttpServletRequest request){
+		List<Integer>  pricelist =null;
+		pricelist = iDashboardServices.getPrice();
+
+		modelMap.addAttribute("Week", pricelist.get(0));
+		modelMap.addAttribute("Month", pricelist.get(1));
+		modelMap.addAttribute("Months", pricelist.get(2));
+		modelMap.addAttribute(SUBSCRIPTION);
+
+		return SUBSCRIPTION;
+	}
+
+
+
+	/*PURPOSE: FOR CALCULATE PRICE
+	 *CREATED BY: SUNIL GAUSWAMI 
+	 *PARAMETER: LIST OF VALUES 
+	 *OUTPUT: RETURN TOTAL PRICE */
+	@RequestMapping(value = "/subscription", method = RequestMethod.POST)
+	public @ResponseBody int calculatePrice(@RequestParam List<String> duration) {
+		int total = iDashboardServices.calculatePrice(duration);
+		return total;
+	}
+
+
+	/*PURPOSE:FOR CONTACT US PAGE SENDING MAIL (FOR MAIN CONTEMNT)
+	 *CREATED BY: SUNIL GAUSWAMI 
+	 *PARAMETER: LIST OF VALUES 
+	 *OUTPUT: RETURN MESSAGE */
+	@RequestMapping(value = "/contactus2", method = RequestMethod.POST)
+	public String homecontactUs(@ModelAttribute ContactUsCommand contactUsCommand, ModelMap modelMap) {
+
+		int i = iDashboardServices.contactUs(contactUsCommand);
+		if (i!=0) {
+			modelMap.addAttribute("msgSuccess", "Thank you for contacting us.. We will get back to you as soon as possible....");
+			modelMap.addAttribute(LoginController.H_CONTACTUS);
+			return LoginController.H_CONTACTUS;
+		} else {
+			modelMap.addAttribute("msgError", "Something Went wrong.. Please try again after some time....");
+			modelMap.addAttribute(LoginController.H_CONTACTUS);
+			return LoginController.H_CONTACTUS;
+		}
+
+	}
+
+
+
+
+
+
+
+
+	/*PURPOSE:FOR SUBMIT FEEDBACK SENDING MAIL 
+	 *CREATED BY: SUNIL GAUSWAMI 
+	 *PARAMETER: LIST OF VALUES 
+	 *OUTPUT: RETURN MESSAGE */
+	@RequestMapping(value = "/feedbackSubmit", method = RequestMethod.POST)
+	public @ResponseBody int submitFeedback(@RequestParam("feedbackData") List<String> feedbackData, ModelMap modelMap) {
+		int i = iDashboardServices.submitFeedback(feedbackData);
+		return i;
+	}
+
+
+
+	/*PURPOSE:FOR FORGOT PASSWORD 
+	 *CREATED BY: SUNIL GAUSWAMI 
+	 *PARAMETER: USERNAME & EMAIL ID 
+	 *OUTPUT: RETURN MESSAGE */
+	@RequestMapping(value = "/forgotPassword", method = RequestMethod.POST)
+	public @ResponseBody int forgotPassword(@RequestParam("username") String username,@RequestParam("email") String email, ModelMap modelMap) {
+		return iDashboardServices.forgotPassword(username,email);
+	}
+
+
+
+
+	/**
+	 * PREPARED BY :SUNIL GAUSWAMI
+	 * NAME        :CHANGE PASSWORD
+	 * PURPOSE     :FOR CHANGING PASSWORD
+	 * */
+	@RequestMapping(value = "/changePassword", method = RequestMethod.POST)
+	public @ResponseBody int changePassword(@RequestParam String new_password,@RequestParam String old_password, HttpServletRequest httpServletRequest)
+			throws Exception {
+		HttpSession ses = httpServletRequest.getSession();
+		UserSessionBO usSessionBO =  (UserSessionBO) ses.getAttribute("sessionBO");
+		String userName = usSessionBO.getUserName();
+		return iDashboardServices.changePassword(userName,old_password,new_password);
+	}
+
+
+
+
+	/*PURPOSE:FOR CONTACT US PAGE SENDING MAIL(AFTER LOIN PAGE)
+	 *CREATED BY: SUNIL GAUSWAMI 
+	 *PARAMETER: LIST OF VALUES 
+	 *OUTPUT: RETURN MESSAGE */
+	@RequestMapping(value = "/contactus", method = RequestMethod.POST)
+	public String contactUs(@ModelAttribute ContactUsCommand contactUsCommand, ModelMap modelMap) {
+
+		int i = iDashboardServices.contactUs(contactUsCommand);
+		if (i!=0) {
+			modelMap.addAttribute("msgSuccess", "Thank you for contacting us.. We will get back to you as soon as possible....");
+			modelMap.addAttribute(CONTACTUS);
+			return CONTACTUS;
+		} else {
+			modelMap.addAttribute("msgError", "Something Went wrong.. Please try again after some time....");
+			modelMap.addAttribute(CONTACTUS);
+			return CONTACTUS;
+		}
+
+	}
+	@ModelAttribute("month")
+	public void  getReachUsList( ModelMap modelMap){
+
+		List<String> parameterList = null;
+		parameterList=(List<String>) icache.get("month");
+		modelMap.addAttribute("month",parameterList);
+		
+		List<String> parameterList1 = null;
+		parameterList1=(List<String>) icache.get("week");
+		modelMap.addAttribute("week",parameterList1);
+		//System.out.println("week==    "+parameterList1);
+	}
+}

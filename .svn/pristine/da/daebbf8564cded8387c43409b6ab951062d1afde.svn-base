@@ -1,0 +1,180 @@
+'use strict'
+
+App.controller(
+		'WatchListController',
+		[
+		 '$anchorScroll','$scope',
+		 'WatchListService','$window',
+		 
+		 function($anchorScroll,$scope,WatchListService,$window){
+			 $scope.show1=false;
+			 $scope.show_1=false;
+			 $scope.show_2=false;
+			 $scope.show_3=false;
+			 $scope.show_4=false;
+			 
+			 $scope.selection=[];
+			 $scope.toggleSelection = function toggleSelection(companyCode) {
+				// var watchListBo = subject;
+				 var idx = $scope.selection.indexOf(companyCode);
+				 if (idx > -1) {
+					 $scope.selection.splice(idx, 1);
+				 }
+				 else {
+					 $scope.selection.push(companyCode);
+				 }
+				 if ($scope.selection.length >1) {
+					 alert("Do not select Multiple stocks at a time !!")	
+				 }
+				 
+				 $scope.flag=companyCode;
+			 };
+			 
+			 $scope.checkList = function checkList() {
+				 if ($scope.selection.length == 0) {
+					 return true;	
+				 } else if ($scope.selection.length == 1) {
+					 return false;
+				 }else{
+					 return true;					
+				 }
+			 }
+			 
+			 $scope.watchListData=[];
+			 $scope.editStock=function(){
+				 $scope.show_4=false;
+				 $anchorScroll("scrolldown1");
+				 var companyCode=$scope.selection;
+				 if(companyCode.length==1){
+					 WatchListService
+					 .editWatchList(companyCode)
+					 .then(
+							 function(response) {
+								 var listofData = response;
+								 $scope.ListOfEditValue = listofData;
+								 $scope.show_3=true;
+
+							 });
+				 }
+				 else if(companyName.length>1){
+					 alert("At a time only one company");
+				 }else{
+					 alert("Select at least one Stock");
+					 $scope.show_3=false;
+				 }
+
+			 };
+			 
+			 
+			 $scope.closeEdit=function closeEdit(){
+				 $scope.show_3=false;
+			 }
+			 
+
+			 $scope.deleteStock =function(){
+				 var companyCode=$scope.selection;
+				 var deleteUser = $window.confirm('Are you sure to delete this stock ?');
+				 if (deleteUser) {
+					 if(companyCode.length==1){
+						 WatchListService
+						 .deleteWatchList(companyCode)
+						 .then(
+								 function(response) {
+									// alert(response)
+									 if (response==1) {
+										 window.location.reload();
+										 alert("Your stock deleted Successfully");
+									 } else {
+										 alert("Stock deletion failed");
+									 }
+								 });
+					 }
+				 }
+				 
+			 }
+			 
+			 
+			$scope.transferToPortfolio = function transferToPortfolio(company_code,buy_date,buy_price,shares){
+				
+				var transferStockToPortfolio = $window.confirm('Are you sure to add this stock to your portfolio ?');
+				
+				if (transferStockToPortfolio) {
+					
+					 $scope.stockList=[];
+					 var date = buy_date.substring( 8 );
+					 var month = buy_date.substring( 5, 7 );
+					 var year = buy_date.substring(0,4);
+					 var buy_date = date+"-"+month+"-"+year;
+					 buy_price =buy_price*shares;
+					$scope.stockList.push(company_code,buy_date,buy_price,shares);
+						if($scope.stockList[2]!=0.0 || $scope.stockList[3]!=0){
+							var stockListFromWatchlist = $scope.stockList;
+							WatchListService.transferToPortfolio(stockListFromWatchlist).
+							then(function(response){
+								if(response==1){
+									window.location.reload();
+									 alert("Your Stock Added to Portfolio..");
+								}else{
+									alert("Sorry Something went wrong.. Please try again..")
+								}
+							});
+							
+						}else{
+							alert("BuyRate and Quantity must be greater than 0..")
+						}
+				} 
+			 
+			}
+			 
+			 
+			 
+		 }	 
+		 ]);
+
+
+App.directive('date', function (dateFilter) {
+    return {
+        require:'ngModel',
+        link:function (scope, elm, attrs, ctrl) {
+
+            var dateFormat = attrs['date'] || 'yyyy-MM-dd';
+           
+            ctrl.$formatters.unshift(function (modelValue) {
+                return dateFilter(modelValue, dateFormat);
+            });
+        }
+    };
+})
+
+// Date Picker
+App.directive('uiDate', function() {
+	return {
+		require: '?ngModel',
+		link: function($scope, element, attrs, controller) {
+			var originalRender, updateModel, usersOnSelectHandler;
+			if ($scope.uiDate == null) $scope.uiDate = {};
+			if (controller != null) {
+				updateModel = function(value, picker) {
+					return $scope.$apply(function() {
+						return controller.$setViewValue(element.datepicker("getDate"));
+					});
+				};
+				if ($scope.uiDate.onSelect != null) {
+					usersOnSelectHandler = $scope.uiDate.onSelect;
+					$scope.uiDate.onSelect = function(value, picker) {
+						updateModel(value);
+						return usersOnSelectHandler(value, picker);
+					};
+				} else {
+					$scope.uiDate.onSelect = updateModel;
+				}
+				originalRender = controller.$render;
+				controller.$render = function() {
+					originalRender();
+					return element.datepicker("setDate", controller.$viewValue);
+				};
+			}
+			return element.datepicker($scope.uiDate);
+		}
+	};
+});

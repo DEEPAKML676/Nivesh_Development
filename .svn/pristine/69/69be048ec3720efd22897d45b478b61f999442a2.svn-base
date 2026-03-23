@@ -1,0 +1,18 @@
+jdbc.driverClassName=com.mysql.jdbc.Driver
+jdbc.employee_db_url=jdbc:mysql://server:3306/nivesh_db
+#jdbc.employee_db_url=jdbc:mysql://45.113.136.164/equityju_nivesh_db
+#jdbc.employee_db_url=jdbc:mysql://localhost:3306/equityju_nivesh_db
+jdbc.username=root
+#jdbc.username=equityju_admin
+jdbc.password=server@123
+#jdbc.password=
+jdbc.maxPoolSize=50
+jdbc.minPoolSize=10
+jdbc.maxStatements=100
+jdbc.testConnection=true
+
+#String DRIVER="com.mysql.jdbc.Driver";
+#String URL="jdbc:mysql://localhost:3306/equityju_nivesh_db";
+#String URL="jdbc:mysql://45.113.136.164/equityju_nivesh_db ";
+#String USER="equityju_admin";
+#String PASS="server@123";

@@ -1,0 +1,15 @@
+package com.nivesh.exception;
+
+
+import sun.security.pkcs.SigningCertificateInfo;
+
+public class SignupException  extends BaseException{
+ public SignupException(String errCode,String message) {
+	 super(errCode,message);
+}
+// public SignupException(String errCode) {
+//	 super(errCode);
+// }
+
+
+}

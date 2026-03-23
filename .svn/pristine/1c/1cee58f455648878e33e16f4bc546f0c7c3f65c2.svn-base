@@ -1,0 +1,320 @@
+package com.nivesh.service.company;
+
+import java.text.DecimalFormat;
+import java.text.ParseException;
+import java.util.ArrayList;
+import java.util.Date;
+import java.util.List;
+import java.util.Map;
+
+import javax.annotation.Resource;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+import com.nivesh.bo.ActiveCompanyListBO;
+import com.nivesh.bo.CompanyStockDetailsBO;
+import com.nivesh.bo.LiveBSESensexBO;
+import com.nivesh.bo.ReportBO;
+import com.nivesh.dao.masterdatasetup.ICompanyDao;
+import com.nivesh.util.DateHelper;
+import com.nivesh.util.ICommonCalculationService;
+import com.nivesh.util.ICompanyDetailsHelperService;
+import com.nivesh.util.SensexComparisionServices;
+
+@Service
+public class CompanyServiceImpl implements ICompanyService {
+
+	@Resource
+	private ICompanyDao companydao;
+
+	@Autowired
+	private ICompanyDetailsHelperService iCompanyDetailsHelper;
+
+	@Autowired
+	private ICommonCalculationService iCommonCalculationService;
+
+	public void setCompanydao(ICompanyDao companydao) {
+		this.companydao = companydao;
+	}
+
+
+	@Override
+	public List<ActiveCompanyListBO> getCompanyList(String companyName) {
+		List<ActiveCompanyListBO> listBO;
+		listBO = companydao.getCompanyNameList(companyName);
+		return listBO;
+
+	}
+
+	@Override
+	public List<ActiveCompanyListBO> getCompanyList() {
+		List<ActiveCompanyListBO> companyList = null;
+		companyList = companydao.getCompanyList();
+		return companyList;
+	}
+
+	
+	public  List<LiveBSESensexBO> getTickerData(){
+		List<String> companyList = getCompanyForTicker();
+		String companyName = "BSE SENSEX";
+		companyList.add(companyName);
+		return getDataForBanners(companyList);	
+	}
+
+	@Override
+	public List<List<CompanyStockDetailsBO>> getCompanyMovingAverage(List<String> companyList, String period, int[] average)
+			throws ParseException {
+
+		List<CompanyStockDetailsBO> closePriceList = null;
+		List<CompanyStockDetailsBO> companyStockDetailsBOList = null;
+		List<List<CompanyStockDetailsBO>> movingAverageList = null;
+		Date date = null;
+		String startDate;
+		String endDate;
+		date=DateHelper.todaysDateTimeInDBFormat();
+		endDate=DateHelper.convertDateToString(date);
+		String dateIdentifier = period.substring(2);
+		if (dateIdentifier.equals("Year")) {
+			startDate=DateHelper.previousDateYearWise(date, (Integer.parseInt(period.substring(0, 1))));
+		} else if (dateIdentifier.equals("Month")) {
+			startDate=DateHelper.previousDateMonthWise(date, (Integer.parseInt(period.substring(0, 1))));
+		} else {
+			startDate=DateHelper.previousDateDayWise(date, WEEK_DURATION);
+		}
+		movingAverageList = new ArrayList<List<CompanyStockDetailsBO>>();
+		for (int j = 0; j < companyList.size(); j++) {
+			if (average[0] == 0) {
+				closePriceList = iCompanyDetailsHelper.getCompanyStockPrice(companyList.get(j), startDate, endDate);
+				movingAverageList.add(closePriceList);
+			} else {
+				for (int i = 0; i < average.length; i++) {
+					companyStockDetailsBOList = iCompanyDetailsHelper.getCompanyStockPrice(companyList.get(j),
+							startDate, endDate, average[i]);
+					closePriceList = iCommonCalculationService.getCompanyStockPrice(companyStockDetailsBOList,
+							average[i]);
+					if (closePriceList.size()!=0) {
+						movingAverageList.add(closePriceList);
+					} else {
+						closePriceList = iCompanyDetailsHelper.getCompanyStockPrice(companyList.get(j), startDate, endDate);
+						movingAverageList.add(closePriceList);
+					}
+
+				}
+			}
+		}
+		if (companyList.size() == 1) {
+			return movingAverageList;
+		} else {
+			return SensexComparisionServices.Comparision(movingAverageList);
+		}
+
+	}
+
+
+	@Override
+	public CompanyStockDetailsBO getlivedataFeeds(List<String> compnyList) {
+		String companyName = compnyList.get(0);
+		return companydao.getLiveDataDAO(companyName);	
+	}
+
+
+	@Override
+	public List<Object> getCompanyQuotesCalculation(List<List<CompanyStockDetailsBO>> companyQuotesCalculation,CompanyStockDetailsBO companyStockDetailsBOLive){
+
+		List<Object> quotesCalculation = new ArrayList<>(); 
+		for (int i = 0; i < companyQuotesCalculation.size(); i++) {
+			List<CompanyStockDetailsBO> BoList = companyQuotesCalculation.get(i);
+
+			List<Float> highclosePrice = new ArrayList<>();
+			List<Float> lowclosePrice = new ArrayList<>();
+
+			Float variation;
+			Float closePrice;
+			Float openPrice;
+			Float highPrice;
+			Float lowPrice;
+			Float change_points;
+			int volume;
+			Float value;
+			Date date ;
+			String Currdate;
+			DecimalFormat dfm = new DecimalFormat("#.00");
+			CompanyStockDetailsBO companyStockDetailsBO = BoList.get(BoList.size()-1);
+			//DateFormat formatter = new SimpleDateFormat("yyyy-MM-dd");
+			Date liveDate = null;
+			liveDate = companyStockDetailsBOLive.getStockDate();
+			int in=liveDate.compareTo(companyStockDetailsBO.getStockDate());
+
+			if (companyStockDetailsBOLive.getCompanyClosePrice()!= 0.0 && in!=0) {
+				closePrice = companyStockDetailsBOLive.getCompanyClosePrice();
+				openPrice = companyStockDetailsBOLive.getCompanyOpenPrice();
+				highPrice = companyStockDetailsBOLive.getCompanyHighPrice();
+				lowPrice = companyStockDetailsBOLive.getCompanyLowPrice();
+				volume = companyStockDetailsBOLive.getStockVolume();
+				change_points = companyStockDetailsBOLive.getCompanyClosePrice()-companyStockDetailsBO.getCompanyClosePrice();
+				variation = (((companyStockDetailsBOLive.getCompanyClosePrice()/companyStockDetailsBO.getCompanyClosePrice())-1)*100);
+				value = (float) companyStockDetailsBOLive.getCompanyTurnover();
+				date = companyStockDetailsBOLive.getStockDate();
+				Currdate = date.toString();
+			}else{
+				closePrice = companyStockDetailsBO.getCompanyClosePrice();
+				openPrice = companyStockDetailsBO.getCompanyOpenPrice();
+				highPrice = companyStockDetailsBO.getCompanyHighPrice();
+				lowPrice = companyStockDetailsBO.getCompanyLowPrice();
+				volume = companyStockDetailsBO.getStockVolume();
+				change_points = companyStockDetailsBO.getCompanyClosePrice()-BoList.get(BoList.size()-2).getCompanyClosePrice();
+				variation = (((companyStockDetailsBO.getCompanyClosePrice()/BoList.get(BoList.size()-2).getCompanyClosePrice())-1)*100);
+				value = companyStockDetailsBO.getCompanyClosePrice()*companyStockDetailsBO.getStockVolume();
+				date = companyStockDetailsBO.getStockDate();
+				Currdate = date.toString();
+			}
+
+			variation = Float.parseFloat(dfm.format(variation));
+			change_points = Float.parseFloat(dfm.format(change_points));
+			
+			
+			for (int j = 0; j < BoList.size(); j++) {
+				CompanyStockDetailsBO companyStockDetailsBO1 = BoList.get(j);
+				highclosePrice.add(companyStockDetailsBO1.getCompanyHighPrice());
+				lowclosePrice.add(companyStockDetailsBO1.getCompanyLowPrice());
+			}
+
+			Float highClosePrice = java.util.Collections.max(highclosePrice);
+			Float lowClosePrice = java.util.Collections.min(lowclosePrice);
+
+			quotesCalculation.add(closePrice);
+			quotesCalculation.add(openPrice);
+			quotesCalculation.add(highPrice);
+			quotesCalculation.add(lowPrice);
+
+			quotesCalculation.add(variation);
+			quotesCalculation.add( volume);
+			quotesCalculation.add(value);
+
+			quotesCalculation.add(highClosePrice);
+			quotesCalculation.add(lowClosePrice);
+
+			quotesCalculation.add(Currdate);
+			quotesCalculation.add(change_points);
+
+		}
+		return quotesCalculation;
+	}
+
+	/**
+	 * This method will calculate pattern formation for a particular company
+	 * returntype=String param:String companyName
+	 */
+	@Override
+	public List<Map<String, Object>> getCompanySuggestion(String companyName) throws ParseException {
+
+
+		Map<String, Object> finalSuggestion = null;
+		List<Map<String, Object>> finalList = null;
+		finalSuggestion=companydao.getCompanySuggestion(companyName);
+		finalList = new ArrayList<Map<String, Object>>();
+		finalList.add(finalSuggestion);
+		return finalList;
+	
+					
+	}
+
+	
+
+	
+
+	@Override
+	public List<ReportBO> getSuggestionReport() {
+
+		List<ReportBO> suggestionReportList = null;
+		suggestionReportList = companydao.getPatternReport();
+
+		return suggestionReportList;
+	}
+
+	@Override
+	public List<ReportBO> getLatestPatternReport() {
+
+		List<ReportBO> suggestionReportList = null;
+		suggestionReportList = companydao.getLatestPatternReport();
+
+		return suggestionReportList;
+	}
+
+
+
+	@Override
+	public List<LiveBSESensexBO> getDataForBanners(List<String> compnyList) {
+
+		List<LiveBSESensexBO> liveBSEList = new ArrayList<>(); 
+
+		CompanyStockDetailsBO companyStockDetailsBO =null;
+
+		for (int i = 0; i < compnyList.size(); i++) {
+			String companyName = compnyList.get(i);
+
+			List<String> compnyList1 = new ArrayList<>();
+			compnyList1.add(companyName);
+
+			companyStockDetailsBO=getlivedataFeeds(compnyList1);
+
+			List<Object> listValues = getBannerDataCalculation(companyStockDetailsBO);
+
+			LiveBSESensexBO liveBSESensexBO = new LiveBSESensexBO();
+
+			liveBSESensexBO.setCompanyName(companyName);
+			liveBSESensexBO.setCurrent_Value((Float) listValues.get(0));
+			liveBSESensexBO.setChang_points((Float) listValues.get(1));
+			liveBSESensexBO.setChange_per((Float) listValues.get(2));
+			liveBSEList.add(liveBSESensexBO);
+		}
+
+		return liveBSEList;
+
+	}
+
+
+	private List<Object> getBannerDataCalculation(CompanyStockDetailsBO companyStockDetailsBO) {
+
+		List<Object> variationCalculation = new ArrayList<>(); 
+
+		Float variation;
+		Float closePrice;
+		Float change_points;
+		DecimalFormat dfm = new DecimalFormat("#.00");
+
+		closePrice = companyStockDetailsBO.getCompanyClosePrice();
+		change_points = companyStockDetailsBO.getCompanyClosePrice()-companyStockDetailsBO.getCompanyPrevClosePrice();
+		variation = (((companyStockDetailsBO.getCompanyClosePrice()/companyStockDetailsBO.getCompanyPrevClosePrice())-1)*100);
+
+		variation = Float.parseFloat(dfm.format(variation));
+		change_points = Float.parseFloat(dfm.format(change_points));
+
+
+
+		variationCalculation.add(closePrice);
+		variationCalculation.add(variation);
+		variationCalculation.add(change_points);
+		return variationCalculation;
+
+	}
+
+
+	@Override
+	public List<String> getCompanyForTicker() {
+		return companydao.getCompnyListsForTicker();
+	}
+
+
+	
+
+	/**
+	 * This method will entire company names from DB for testing purpose
+	 * returntype=List<ActiveCompanyListBO> param:null
+	 */
+
+
+
+
+}

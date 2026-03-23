@@ -1,0 +1,58 @@
+'use strict'
+
+App.factory('ModuleMapServices', [ '$http', '$q', 
+                                   function($http, $q) 
+                                   {
+	return {
+		getmodulename : function() 
+		{
+			return $http.post('http://localhost:8080/Nivesh_Development/userrolemodule/getmodulename').then(
+					function(response) 
+					{
+						var data = response.data;
+						return data;
+					});
+		},
+		getfeaturename : function() 
+		{
+			return $http.post('http://localhost:8080/Nivesh_Development/userrolemodule/getfeaturename').then(
+					function(response) 
+					{
+						var data = response.data;
+						return data;
+					});
+		},
+		getuserroleidlist : function(userroleidlist) 
+		{
+			return $http.post('http://localhost:8080/Nivesh_Development/userrolemodule/searchuserrole?userroleid=' + userroleidlist).then(
+					function(response) 
+					{
+						var data = response.data;
+						return data;
+					});
+		},
+		deleteData : function(usermodule_id) 
+		{
+			return $http.post('http://localhost:8080/Nivesh_Development/userrolemodule/delete?id=' + usermodule_id).then
+			(
+					function(response) 
+					{	
+						var data = response.data;
+						return data;
+					}
+			);
+		},
+		getRoleUserModuleMap : function(searchData) 
+		{
+			return $http.post('http://localhost:8080/Nivesh_Development/userrolemodule/search?searchData=' + searchData).then(
+					function(response) 
+					{
+						var data = response.data;
+						return data;
+					});
+		}
+
+	}
+                                   }]);
+
+

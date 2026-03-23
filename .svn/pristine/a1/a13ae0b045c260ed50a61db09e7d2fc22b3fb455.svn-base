@@ -1,0 +1,496 @@
+package com.nivesh.service.payment;
+
+import java.io.BufferedReader;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.InputStreamReader;
+import java.io.OutputStreamWriter;
+import java.net.MalformedURLException;
+import java.net.URISyntaxException;
+import java.net.URL;
+import java.net.URLEncoder;
+import java.util.HashMap;
+import java.util.Iterator;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import javax.annotation.Resource;
+import javax.net.ssl.HttpsURLConnection;
+import javax.net.ssl.SSLPeerUnverifiedException;
+import org.json.JSONArray;
+import org.json.JSONException;
+import org.json.JSONObject;
+import org.springframework.stereotype.Service;
+import com.nivesh.bo.PaymentHistoryBO;
+import com.nivesh.command.payment.UserPaymentCommand;
+import com.nivesh.dao.payment.IDBPaymentDao;
+import com.nivesh.util.ApplicationConstant;
+import com.nivesh.util.DateHelper;
+
+@Service
+public class PaymentServiceImpl  implements IPaymentService{
+
+	@Resource
+	IDBPaymentDao iDBPaymentDao;
+	
+	
+	
+	public void setiDBPaymentDao(IDBPaymentDao iDBPaymentDao) {
+		this.iDBPaymentDao = iDBPaymentDao;
+	}
+
+	@Override
+	
+	public Map<String,String> makePayment(UserPaymentCommand userPaymentCommand, Map<String, String> contextPatameterMap) throws URISyntaxException {
+		
+//		System.out.println("name"+userPaymentCommand.getBuyer_userId());
+//		System.out.println("amout"+userPaymentCommand.getAmount());
+		 
+//		RestTemplate restTemplate = new RestTemplate();
+//		String url="https://test.instamojo.com/api/1.1/payment-requests/";
+//		//set the header data into header
+//		HttpHeaders headers=new HttpHeaders();
+//		 headers.setContentType(MediaType.MULTIPART_FORM_DATA);
+//		 headers.set("X-Api-Key", "528634e216ef4f3d502686532175dc7f");
+//		 headers.set("X-Auth-Token", "f42f172df031d24d505f7a1a9f30d685");
+//		 
+//		 //set body data
+//		 MultiValueMap< String, String > multiValueMap=new LinkedMultiValueMap<String,String>();
+//		 multiValueMap.add("buyer_name", userPaymentCommand.getBuyer_name());
+//		 multiValueMap.add("purpose", "deposite");
+//		 multiValueMap.add("amount", userPaymentCommand.getAmount());
+//		 
+//		HttpEntity<MultiValueMap< String, String>> requestEntity=new HttpEntity<MultiValueMap<String,String>>(multiValueMap,headers);
+////		  restTemplate.getMessageConverters().add(
+////	                (HttpMessageConverter<UserPaymentCommand>) new MappingJackson2MessageConverter());
+//	   
+//		//ResponseEntity<UserPaymentCommand> response=restTemplate.exchange(url, HttpMethod.POST, requestEntity, UserPaymentCommand.class);
+//		ResponseEntity<UserPaymentCommand> response=restTemplate.exchange(url, HttpMethod.POST, headers, UserPaymentCommand.class);
+//	//  UserPaymentCommand response=restTemplate.postForObject(url,requestEntity, UserPaymentCommand.class);
+//		UserPaymentCommand up=response.getBody();
+//	  // System.out.println("response"+response);
+//	//   ResponseEntity<UserPaymentCommand> response1=null;
+//		return   response;
+//	}  
+		 Map<String,String> map=null;
+		 map=new HashMap<String,String>();
+		//String https_url = "https://www.instamojo.com/api/1.1/payment-requests/";
+		 //	String https_url = "https://test.instamojo.com/api/1.1/payment-requests/";
+			String https_url =contextPatameterMap.get("paymentRequestStatus_url");
+	      URL url;
+	      try {
+
+		     url = new URL(https_url);
+		     HttpsURLConnection con = (HttpsURLConnection)url.openConnection();
+		     //dumpl all cert info
+		    int response_code= print_https_cert(con,userPaymentCommand,contextPatameterMap);
+		    if(response_code!=201){
+		    	map.put("responseCode", "unsuccessful");
+		    }
+		  	
+		     //dump all the content
+		     map=  print_content(con);
+		
+				
+	      } catch (MalformedURLException e) {
+		     e.printStackTrace();
+	      } catch (IOException e) {
+		     e.printStackTrace();
+	      }
+		
+
+	      return map;
+	   }
+		
+	   private int print_https_cert(HttpsURLConnection con,UserPaymentCommand userPaymentCommand,Map<String, String> contextPatameterMap ){
+		     int ressponse_code=0;
+		    String purpose=userPaymentCommand.getPurpose();
+		    float amount=Float.parseFloat(userPaymentCommand.getAmount());
+		    String buyer_name=userPaymentCommand.getBuyer_userId();
+		    String email=userPaymentCommand.getEmail();
+		    long phone=Long.parseLong(userPaymentCommand.getPhone());
+		    String api_key =contextPatameterMap.get("api_key");
+			String auth_token =contextPatameterMap.get("auth_token");
+			String redirect_url =contextPatameterMap.get("redirect_url");
+			String webhook_url =contextPatameterMap.get("webhook_url");
+		 //  String postparams="purpose=purpose1&amount=amount1&buyer_name=buyer_name1&email=email1&phone=phone";
+		
+		    //body element
+		    Map<String, Object> params=new LinkedHashMap<String,Object>();
+		   params.put("purpose", purpose);
+		   params.put("amount", amount);
+		   params.put("buyer_name", buyer_name);
+		   params.put("email", email);
+		   params.put("phone", phone);
+		   params.put("redirect_url",redirect_url);
+		   params.put("webhook",webhook_url);
+		  
+	    if(con!=null){
+				
+	      try {
+	    	  con.setRequestMethod("POST");
+	    	  con.setRequestProperty( "Content-type", "application/x-www-form-urlencoded");
+	    	  con.setRequestProperty( "Accept", "*/*" );
+	    	  con.setDoOutput( true );
+	    	  con.setInstanceFollowRedirects( false );
+	    	  con.setRequestProperty( "charset", "utf-8");
+	    	  con.setUseCaches( false );
+	    	  //header element
+//	    	  con.addRequestProperty("X-Api-Key","528634e216ef4f3d502686532175dc7f");
+//	    	  con.addRequestProperty("X-Auth-Token","f42f172df031d24d505f7a1a9f30d685");
+//	    	  con.addRequestProperty("X-Api-Key","7ba76d1ebfa7968c771cbfef450f016f");
+//	    	  con.addRequestProperty("X-Auth-Token","233f52d267f3c315086e12790d8d72b4");
+	    	  con.addRequestProperty("X-Api-Key",api_key);
+	    	  con.addRequestProperty("X-Auth-Token",auth_token);
+	    	  StringBuffer requestParams = new StringBuffer();
+			   
+		        if (params != null && params.size() > 0) {
+		 
+		 
+		            // creates the params string, encode them using URLEncoder
+		            Iterator<String> paramIterator = params.keySet().iterator();
+		            while (paramIterator.hasNext()) {
+		                String key = paramIterator.next();
+		                Object value =  params.get(key);
+		                requestParams.append(URLEncoder.encode(key, "UTF-8"));
+		                requestParams.append("=").append(
+		                        (value));
+		                requestParams.append("&");
+		            }
+		 
+		            // sends POST data
+		            OutputStreamWriter os = new OutputStreamWriter(
+		                    con.getOutputStream());
+		            os.write(requestParams.toString());
+		            os.flush();
+		            os.close();
+		        }
+				ressponse_code=con.getResponseCode();
+				//System.out.println("response code "+ressponse_code);
+					
+		} catch (SSLPeerUnverifiedException e) {
+			e.printStackTrace();
+		} catch (IOException e){
+			e.printStackTrace();
+		}
+
+	     }
+		return ressponse_code;
+	   }
+		
+	   private Map<String,String> print_content(HttpsURLConnection con) throws URISyntaxException{
+		   Map<String,String> map=null;	
+		if(con!=null){
+		try {
+			
+		 //  System.out.println("****** Content of the URL ********");			
+		   BufferedReader br = 
+			new BufferedReader(
+				new InputStreamReader(con.getInputStream()));
+					
+		   String input;
+		   
+		   StringBuilder sb=new StringBuilder();
+					 
+		   while ((input = br.readLine()) != null){
+		    //  System.out.println(input);
+		      sb.append(input);
+		   }
+		   JSONObject json = new JSONObject(sb.toString());
+		   JSONObject getSth = json.getJSONObject("payment_request");
+		   Object level = getSth.get("longurl");
+		  // Object amount = getSth.get("amount");
+		  // System.out.println("jsonobject "+ level);
+		   String longurlValue = level.toString()+"?"+"embed=form";
+		         
+		    	  br.close();
+		    	 //here for test 
+		    	 /* URL instaurl;
+		    	  instaurl = new URL(longurlValue);
+				     HttpsURLConnection con1 = (HttpsURLConnection)instaurl.openConnection();
+				     con1.setInstanceFollowRedirects(true);
+		    	      con1.getURL();*/
+		    	  //till here
+		    	 map=new LinkedHashMap<String,String>();
+		    	map.put("longurlValue",longurlValue);
+		    	
+		  //   httpServletResponse.sendRedirect(longurlValue);
+		    
+		    	
+//		    	  if(Desktop.isDesktopSupported())
+//		    	  {
+//		    	    Desktop.getDesktop().browse(new URI(longurlValue));
+//		    	  }
+		    	  
+		}
+		                  
+		
+		    	  catch (IOException e) {
+		   e.printStackTrace();
+		}
+		catch (JSONException e) {
+			   e.printStackTrace();
+			}
+				
+	       }
+		return map;
+		
+			
+	   }
+
+	@Override
+	public List<PaymentHistoryBO> getPaymentStatus(String payment_request_id, String paymentRequestStatus_url, String api_key, String auth_token,String duration) throws JSONException {
+		String https_url=paymentRequestStatus_url+payment_request_id+"/";
+	      URL url;
+	      PaymentHistoryBO paymentHistoryBO=new PaymentHistoryBO();
+	  	//check whether same request id is there or not in  database
+	      int checkForSameRequestId=iDBPaymentDao.checkSameRequestId(payment_request_id);
+	      System.out.println("checkForSameRequestId : "+checkForSameRequestId);
+	      try {
+
+		     url = new URL(https_url);
+		     HttpsURLConnection con = (HttpsURLConnection)url.openConnection();
+	    	  con.addRequestProperty("X-Api-Key",api_key);
+	    	  con.addRequestProperty("X-Auth-Token",auth_token);
+		     InputStream inputStream=con.getInputStream();
+		     InputStreamReader inputStreamReader=new InputStreamReader(inputStream);
+		     BufferedReader bufferedReader=new BufferedReader(inputStreamReader);
+		     String inputLine;
+		     StringBuilder sb=new StringBuilder();
+		     while((inputLine=bufferedReader.readLine())!=null){
+		    	// System.out.println(inputLine);
+		    	 sb.append(inputLine);
+		     }
+		     
+			   JSONObject json = new JSONObject(sb.toString());
+			   JSONObject getSth = json.getJSONObject("payment_request");
+			 //  String payment_requestid = (String) getSth.get("id");
+			   String buyer_name = (String) getSth.get("buyer_name");
+			   String email = (String) getSth.get("email");
+			   String phone = (String) getSth.get("phone");
+			   String status=null;
+			   String payment_id=null;
+			   Float amount=null;
+			   String currency=null;
+			   String deposit_date=null;
+			   Float fees=0.0f;
+			  // System.out.println("after payment details "+" "+buyer_name+" "+email+" "+phone );
+			   paymentHistoryBO.setPayment_request_id(payment_request_id);
+			   paymentHistoryBO.setBuyer_userId(buyer_name);
+			   paymentHistoryBO.setEmail(email);
+			   paymentHistoryBO.setPhone(Long.parseLong(phone));
+			   paymentHistoryBO.setActive(ApplicationConstant.ACTIVE);
+			   paymentHistoryBO.setAuditAction(ApplicationConstant.AUDIT_ACTION_INSERT);
+			   paymentHistoryBO.setAuditDateTime(DateHelper.todaysDateTimeInDBFormat());
+			   paymentHistoryBO.setSubscription_duration(duration);
+			   
+			   
+			   
+			   
+//			   JSONArray payments = getSth.getJSONArray("payments");
+			   JSONArray payments =json.getJSONObject("payment_request").getJSONArray("payments");
+			  // System.out.println("payment array "+payments);
+			  for (int i=0;i<payments.length();i++) {
+				  JSONObject objects = payments.getJSONObject(i);
+				 
+				     status = objects.getString("status");
+				     payment_id = objects.getString("payment_id");
+				     amount=(float) objects.getDouble("amount");
+					 currency=objects.getString("currency");
+					 deposit_date=objects.getString("created_at");
+					 fees=(float) objects.getDouble("fees");
+					 paymentHistoryBO.setStatus(status);
+					 paymentHistoryBO.setPayment_id(payment_id);
+					 paymentHistoryBO.setAmount(amount);
+					 paymentHistoryBO.setCurrency(currency);
+					 paymentHistoryBO.setDeposit_date(deposit_date);
+					 paymentHistoryBO.setFees(fees);
+				   
+				    // ...
+				}
+		
+			  int insertStatus=1;
+			  
+			  if(checkForSameRequestId==0){
+			  if(status.equalsIgnoreCase("Credit")){
+				  insertStatus=iDBPaymentDao.insertPaymentInfo(paymentHistoryBO);
+			  
+				  if(insertStatus==1)
+				  {     
+					  String userName=paymentHistoryBO.getBuyer_userId();
+					  String created=paymentHistoryBO.getDeposit_date();
+					  List<PaymentHistoryBO> extractPaymentInfo=iDBPaymentDao.findPaymentUserInfo(userName,created);
+					  return extractPaymentInfo;
+				  }
+			  }
+	      }else if(checkForSameRequestId>0)//here else collect data from data base of same request id
+	      {System.out.println(1);
+	      
+	      
+	    	  String userName=paymentHistoryBO.getBuyer_userId();
+			  String created=paymentHistoryBO.getDeposit_date();
+			  List<PaymentHistoryBO> extractPaymentInfo=iDBPaymentDao.findPaymentUserInfo(userName,created);
+			  return extractPaymentInfo; 
+	      }
+			  else{
+				  return null;
+			  }
+			 
+			  
+		     
+			  
+			
+	      } catch (MalformedURLException e) {
+		     e.printStackTrace();
+	      } catch (IOException e) {
+		     e.printStackTrace();
+	      }
+		
+
+	      return null;
+	   }
+
+	@Override
+	public List<PaymentHistoryBO> getUserPaymentDEtails(UserPaymentCommand userPaymentCommand) {
+		PaymentHistoryBO paymentHistoryBO=new PaymentHistoryBO();
+		paymentHistoryBO.setBuyer_userId(userPaymentCommand.getBuyer_userId());
+		paymentHistoryBO.setPayment_id(userPaymentCommand.getPayment_id());
+		
+		List<PaymentHistoryBO> historyBOs=iDBPaymentDao.getPaymentDetail(paymentHistoryBO);
+		return historyBOs;
+	}
+
+	@Override
+	public List<PaymentHistoryBO> getRefundRequest(UserPaymentCommand userPaymentCommand,
+		Map<String, String> contextPatameterMap) throws JSONException {
+		String api_key =contextPatameterMap.get("api_key");
+		String auth_token =contextPatameterMap.get("auth_token");
+		String refund_url =contextPatameterMap.get("refund_url");
+		String payment_id=userPaymentCommand.getPayment_id();
+		String amount=userPaymentCommand.getAmount();
+		String purpose=userPaymentCommand.getPurpose();
+		String body=userPaymentCommand.getReason_of_refund();
+		String https_url=refund_url;
+		
+		//body element
+	    Map<String, Object> params=new LinkedHashMap<String,Object>();
+	   params.put("type", purpose);
+	   params.put("payment_id", payment_id);
+	   params.put("refund_amount", amount);
+	   params.put("body", body);
+	      URL url;
+	      PaymentHistoryBO paymentHistoryBO=new PaymentHistoryBO();
+	      try {
+
+		     url = new URL(https_url);
+		     HttpsURLConnection con = (HttpsURLConnection)url.openConnection();
+		     con.setRequestMethod("POST");
+	    	  con.setRequestProperty( "Content-type", "application/x-www-form-urlencoded");
+	    	  con.setRequestProperty( "Accept", "*/*" );
+	    	  con.setDoOutput( true );
+	    	  con.setDoInput( true );
+	    	  con.setInstanceFollowRedirects( false );
+	    	  con.setRequestProperty( "charset", "utf-8");
+	    	  con.setUseCaches( false );
+	    	  con.addRequestProperty("X-Api-Key",api_key);
+	    	  con.addRequestProperty("X-Auth-Token",auth_token);
+	    	  StringBuffer requestParams = new StringBuffer();
+			   
+		        if (params != null && params.size() > 0) {
+		 
+		 
+		            // creates the params string, encode them using URLEncoder
+		            Iterator<String> paramIterator = params.keySet().iterator();
+		            while (paramIterator.hasNext()) {
+		                String key = paramIterator.next();
+		                Object value =  params.get(key);
+		                requestParams.append(URLEncoder.encode(key, "UTF-8"));
+		                requestParams.append("=").append(
+		                        (value));
+		                requestParams.append("&");
+		            }
+		 
+		            // sends POST data
+		            OutputStreamWriter os = new OutputStreamWriter(
+		                    con.getOutputStream());
+		            os.write(requestParams.toString());
+		            os.flush();
+		            os.close();
+		        }
+				int response_code=con.getResponseCode();
+				System.out.println("response code "+response_code);
+				if (response_code!=201)
+				{
+					//return unsuccesfull message
+					return null;
+				}else
+				{
+					 InputStream inputStream=con.getInputStream();
+				     InputStreamReader inputStreamReader=new InputStreamReader(inputStream);
+				     BufferedReader bufferedReader=new BufferedReader(inputStreamReader);
+				     String inputLine;
+				     StringBuilder sb=new StringBuilder();
+				     while((inputLine=bufferedReader.readLine())!=null){
+				    	 System.out.println(inputLine);
+				    	 sb.append(inputLine);
+				     }
+				     JSONObject json = new JSONObject(sb.toString());
+					   JSONObject getSth = json.getJSONObject("refund");
+					   String refund_id = (String) getSth.get("id");
+					   payment_id = (String) getSth.get("payment_id");
+					   String status=getSth.getString("status");
+					   String type = (String) getSth.get("type");
+					   body= (String) getSth.get("body");
+					   float refund_amount = Float.parseFloat((String) getSth.get("refund_amount"));
+					   float total_amount = Float.parseFloat((String) getSth.get("total_amount"));
+					   String refund_date = (String) getSth.get("created_at");
+					   paymentHistoryBO.setRefund_id(refund_id);
+					   paymentHistoryBO.setPayment_id(payment_id);
+					   paymentHistoryBO.setStatus(status);
+					   paymentHistoryBO.setType(type);
+					   paymentHistoryBO.setBody(body);
+					   paymentHistoryBO.setRefund_amount(refund_amount);
+					   paymentHistoryBO.setTotal_amount(total_amount);
+					   paymentHistoryBO.setRefund_date(refund_date);
+					   paymentHistoryBO.setActive(ApplicationConstant.INACTIVE);
+					   paymentHistoryBO.setAuditAction(ApplicationConstant.AUDIT_ACTION_UPDATE);
+					   paymentHistoryBO.setAuditDateTime(DateHelper.todaysDateTimeInDBFormat());
+				}
+				 int update=iDBPaymentDao.updateRefundInfo(paymentHistoryBO);
+				  if(update==1)
+				  {    
+					  System.out.println("refund info updated successfully");
+					 paymentHistoryBO.setPayment_id(payment_id);;
+					  List<PaymentHistoryBO> extractPaymentInfo=iDBPaymentDao.findRefundInfo(paymentHistoryBO);
+					  return extractPaymentInfo;
+				  }
+				  else
+				  {
+					  System.out.println("unsuccessful extract user info");
+					  return null;
+				  }
+				  
+				
+				
+			
+	      } catch (MalformedURLException e) {
+		     e.printStackTrace();
+	      } catch (IOException e) {
+		     e.printStackTrace();
+	      }
+		return null;
+		
+	}
+
+			
+		
+	
+		
+		
+		
+		
+	
+	   
+
+	
+}

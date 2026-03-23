@@ -1,0 +1,305 @@
+package com.nivesh.controller.payment;
+
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+import javax.servlet.ServletContext;
+import javax.servlet.http.HttpServletRequest;
+import javax.servlet.http.HttpServletResponse;
+import javax.servlet.http.HttpSession;
+import javax.validation.Valid;
+
+import org.json.JSONException;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.ModelMap;
+import org.springframework.util.SystemPropertyUtils;
+import org.springframework.validation.BindingResult;
+import org.springframework.web.bind.annotation.ModelAttribute;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestMethod;
+import org.springframework.web.servlet.ModelAndView;
+
+import com.nivesh.bo.PaymentHistoryBO;
+import com.nivesh.bo.UserMstrBO;
+import com.nivesh.command.login.LoginCommand;
+import com.nivesh.command.payment.UserPaymentCommand;
+import com.nivesh.command.userprofile.UserProfileCommand;
+import com.nivesh.service.login.ILoginService;
+import com.nivesh.service.payment.IPaymentService;
+//@RestController
+@Controller
+public class PaymentController {
+	
+	public static final String PAYMENT_REFUND_HOME="paymentRefund",USER_REFUND_DETAILS="userRefundInfoFrmDb",
+			SUCCESSFULLY_REFUND_HOME="successUserRefund",BEFORE_LOGIN_AUTHENTICATION="beforeLoginPayment",
+			USER_PAYMENT_DETAILS="userPaymentRequestInfo",PAYMENT_ERROR="paymentErrorPage",
+			PAYMENT_SUCCESSFULLY_PAGE="userPaymentResponseInfo";
+
+	
+	@Autowired
+	ServletContext servletContext;
+	
+	@Autowired
+	ILoginService iLoginService;
+	
+	@Autowired
+	IPaymentService iPaymentService;
+	
+	//refund
+	@RequestMapping(value ="/refund",method = {RequestMethod.GET} )
+	public String getRefund()
+			throws Exception {
+		return PAYMENT_REFUND_HOME;
+	}
+	
+	
+	//refund user info from database
+	@RequestMapping(value="/refundInfoFrmDb", method={RequestMethod.POST})
+	public String getUserRefundInfo(@ModelAttribute UserPaymentCommand userPaymentCommand,ModelMap modelMap){
+		
+		List<PaymentHistoryBO> userInfoList=iPaymentService.getUserPaymentDEtails(userPaymentCommand);
+		if(userInfoList==null||userInfoList.size()<=0){
+			//with message youe payment is is not matching
+			//System.out.println("from db we getting null as user info");
+			modelMap.addAttribute("status", "Login ID/Payment Id incorrect");
+			return PAYMENT_REFUND_HOME;
+		}else
+		{
+			UserPaymentCommand userPaymentCommand1 = new UserPaymentCommand();
+			userPaymentCommand1.setBuyer_userId(userInfoList.get(0).getBuyer_userId());
+			userPaymentCommand1.setPhone( Long.toString(userInfoList.get(0).getPhone()));
+			userPaymentCommand1.setEmail(userInfoList.get(0).getEmail());
+			userPaymentCommand1.setAmount(Float.toString(userInfoList.get(0).getAmount()));
+			userPaymentCommand1.setPayment_id(userInfoList.get(0).getPayment_id());
+			modelMap.addAttribute("userList", userPaymentCommand1);
+		return USER_REFUND_DETAILS;
+		}
+	}
+	
+	
+	//refund user info from database
+	@RequestMapping(value="/refund/amount", method={RequestMethod.POST})
+	public String getRequestForRefund(@ModelAttribute UserPaymentCommand userPaymentCommand,ModelMap modelMap,HttpServletRequest httpServletRequest) throws JSONException{
+	  System.out.println(userPaymentCommand.getPurpose());
+		//List<PaymentHistoryBO> userList=iPaymentService.getUserPaymentDEtails(userPaymentCommand);
+		System.out.println("moving forward to server to get refunf response");
+		Map<String ,String> contextPatameterMap=null;
+		ServletContext context = httpServletRequest.getServletContext(); 
+		contextPatameterMap=new HashMap<String,String>();
+		
+		String api_key=context.getInitParameter("api_key");  
+		String auth_token=context.getInitParameter("auth_token");
+		//String paymentRequestStatus_url=servletContext.getInitParameter("paymentRequestStatus_url");
+		//String redirect_url=servletContext.getInitParameter("redirect_url");
+		//String webhook_url=servletContext.getInitParameter("webhook_url");
+		String refund_url=servletContext.getInitParameter("refund_url");
+		
+		contextPatameterMap.put("api_key",api_key);
+		contextPatameterMap.put("auth_token",auth_token);
+		contextPatameterMap.put("refund_url",refund_url);
+		
+		List<PaymentHistoryBO> userInfo1 =null;
+		userInfo1=	iPaymentService.getRefundRequest(userPaymentCommand,contextPatameterMap);
+		if(userInfo1==null||userInfo1.size()<=0){
+			modelMap.addAttribute("status", "Refund Already Done");
+		}
+		else
+		modelMap.addAttribute("userInfo1", userInfo1);
+		
+		// If Refund is suuscessfully done
+		
+		
+		
+		
+		return SUCCESSFULLY_REFUND_HOME;
+	}
+	
+	
+	//after subscrition fiest controller
+	@RequestMapping(value ="/suscribe",method = {RequestMethod.GET} )
+	public String getPayemntGateway(HttpServletRequest httpServletRequest,ModelMap modelMap)
+			throws Exception {
+		HttpSession session=httpServletRequest.getSession();
+				
+		
+		String time= httpServletRequest.getParameter("time");
+		String price=httpServletRequest.getParameter("price");
+		
+		session.setAttribute("time", time);
+		session.setAttribute("price", price);
+//		System.out.println("time "+time);
+//		System.out.println("price "+price);
+		modelMap.addAttribute("time", time);
+		modelMap.addAttribute("price", price);
+		//System.out.println("In Payment Option");
+		
+		
+		
+		return BEFORE_LOGIN_AUTHENTICATION;
+		//return "redirect:/paymentAuthenticate";
+	
+	}
+	/**
+	 * PREPARED BY :JITENDRA KUMAR
+	 * NAME        :LOGIN VALIDATION
+	 * PURPOSE     :TO CHECK WHETHER USER EXISTS OR NOT
+	 * */
+	//after login click
+	@RequestMapping(value ="/paymentAuthenticate", method = {RequestMethod.POST})
+	public String getPayemntGateway(@Valid @ModelAttribute LoginCommand logincommand, ModelMap modelMap,
+			BindingResult bindingResult,HttpServletRequest httpServletRequest)
+			throws Exception {
+	//	System.out.println(logincommand.getUserName());
+		
+		ModelAndView modelAndView=new ModelAndView();
+		if (bindingResult.hasErrors()) {
+			return BEFORE_LOGIN_AUTHENTICATION;
+		}else{
+			HttpSession ses = httpServletRequest.getSession();
+
+			String time =   (String) ses.getAttribute("time");
+			String price =   (String) ses.getAttribute("price");
+			List<UserMstrBO> userInfoList=null;
+			userInfoList = iLoginService.checkUserName_pswd_beforeLogin(logincommand);
+			if(userInfoList==null||userInfoList.size()<=0)
+			{
+				modelMap.addAttribute("status", "Incorrect Login ID/Password");
+				return BEFORE_LOGIN_AUTHENTICATION;
+			}else{
+			UserProfileCommand userProfileCommand = new UserProfileCommand();
+			userProfileCommand.setUserName(userInfoList.get(0).getUname());
+			userProfileCommand.setFirstName(userInfoList.get(0).getFirstname());
+			userProfileCommand.setLastName(userInfoList.get(0).getLastname());
+			userProfileCommand.setMobile(""+userInfoList.get(0).getPh_no());
+			userProfileCommand.setEmail(userInfoList.get(0).getEmail_id());
+			userProfileCommand.setAddressLine(userInfoList.get(0).getAddressLine());
+			userProfileCommand.setOccupation(userInfoList.get(0).getOccupation());
+			userProfileCommand.setState(userInfoList.get(0).getState());
+			userProfileCommand.setCountry(userInfoList.get(0).getCountry());
+				modelMap.addAttribute("time", time);
+				modelMap.addAttribute("price", price);
+				modelMap.addAttribute("UserDate",userProfileCommand);
+			
+
+		}
+			return USER_PAYMENT_DETAILS;
+		}
+	}
+	//after make payment click 
+	@RequestMapping(value ="/payment", method = RequestMethod.POST ,produces="application/json")
+	public String getPaymentInfo(@ModelAttribute UserPaymentCommand userPaymentCommand ,ModelMap modelMap,HttpServletRequest httpServletRequest,HttpServletResponse httpServletResponse)
+			throws Exception {
+		
+		Map<String ,String> contextPatameterMap=null;
+		ServletContext context = httpServletRequest.getServletContext(); 
+		contextPatameterMap=new HashMap<String,String>();
+		
+		String api_key=context.getInitParameter("api_key");  
+		String auth_token=context.getInitParameter("auth_token");
+		String paymentRequestStatus_url=servletContext.getInitParameter("paymentRequestStatus_url");
+		String redirect_url=servletContext.getInitParameter("redirect_url");
+		String webhook_url=servletContext.getInitParameter("webhook_url");
+		System.out.println(webhook_url);
+		
+		contextPatameterMap.put("api_key",api_key);
+		contextPatameterMap.put("auth_token",auth_token);
+		contextPatameterMap.put("paymentRequestStatus_url",paymentRequestStatus_url);
+		contextPatameterMap.put("redirect_url",redirect_url);
+		contextPatameterMap.put("webhook_url",webhook_url);
+		
+		//System.out.println("api_key"+api_key+"  "+"auth_token" +auth_token+" paymentRequestStatus_url "+paymentRequestStatus_url);
+		Map<String,String> map =iPaymentService.makePayment(userPaymentCommand,contextPatameterMap);
+		if(map==null||map.size()<=0){
+		if(map.get("responseCode").equalsIgnoreCase("unsuccessful") ){
+			return PAYMENT_ERROR;
+		}
+		}
+		String longurlValue=map.get("longurlValue");
+		 httpServletResponse.sendRedirect(longurlValue);
+		return BEFORE_LOGIN_AUTHENTICATION;
+		
+	}
+	@RequestMapping(value ="/paymentRedirect", method = RequestMethod.GET )
+	public ModelAndView getPaymentRedirect(@ModelAttribute UserPaymentCommand userPaymentCommand,HttpServletRequest  httpRequest )
+			throws Exception {
+		ModelAndView modelAndView=null;
+		modelAndView=new ModelAndView(PAYMENT_SUCCESSFULLY_PAGE);
+		
+		String payment_request_id=httpRequest.getParameter("payment_request_id");
+		HttpSession session = httpRequest.getSession();
+		String duration = (String) session.getAttribute("time");
+		ServletContext context = httpRequest.getServletContext();
+		//System.out.println("payment_request_id "+payment_request_id);
+		String paymentRequestStatus_url=servletContext.getInitParameter("paymentRequestStatus_url");
+		
+		//System.out.println("payment_request_URL "+paymentRequestStatus_url);
+		
+		  
+		String api_key=context.getInitParameter("api_key");  
+		String auth_token=context.getInitParameter("auth_token");  
+		
+		
+		List<PaymentHistoryBO> paymentInfo=null;
+			paymentInfo =	iPaymentService.getPaymentStatus(payment_request_id,paymentRequestStatus_url,api_key,auth_token,duration);
+		if(paymentInfo==null||paymentInfo.get(0)==null){
+			modelAndView=new ModelAndView(BEFORE_LOGIN_AUTHENTICATION);
+			modelAndView.addObject("status", " Payment Request Failed... Try Again...");
+			
+			//If Payment is Not successfully done....
+			
+			
+			
+			return modelAndView;
+		}else{
+		   modelAndView.addObject("userInfo", paymentInfo);
+		   
+		   //If Payment SuccessFully Done.....
+		   System.out.println("Duration :  "+duration);
+			int update = iLoginService.updateSubscription(duration,paymentInfo.get(0).getBuyer_userId());
+		  
+			System.out.println("Update details : "+update);
+
+		   return modelAndView;
+		}
+	}
+	//webhook url as post request
+	
+	@RequestMapping(value ="/webhook", method = RequestMethod.POST)
+	public ModelAndView getWebhook_url(HttpServletRequest  httpRequest )
+			throws Exception {
+		ModelAndView modelAndView=null;
+		modelAndView=new ModelAndView();
+		
+		
+		String payment_request_id=httpRequest.getParameter("payment_request_id");
+		String request_id=httpRequest.getParameter("request_id");
+		String status=httpRequest.getParameter("status");
+		String buyer_name=httpRequest.getParameter("buyer_name");
+		System.out.println(" webhook buyer_name"+buyer_name);
+		System.out.println("webhook status"+status);
+		System.out.println("webhook request_id"+request_id);
+		System.out.println("webhook payment_request_id"+payment_request_id);
+		
+		
+		
+//		JSONObject json = new JSONObject(toString());
+//		   JSONObject getSth = json.getJSONObject("payment_request");
+//		 //  String payment_requestid = (String) getSth.get("id");
+//		   String buyer_name = (String) getSth.get("buyer_name");
+//		   String email = (String) getSth.get("email");
+//		   String phone = (String) getSth.get("phone");
+//		   String status=null;
+//		   String payment_id=null;
+//		   Float amount=null;
+//		   String currency=null;
+//		   String created_at=null;
+//		   Float fees=0.0f;
+		
+		System.out.println("webhook response controller is calling ");
+				//return modelAndView;
+				return null;
+	}
+
+}

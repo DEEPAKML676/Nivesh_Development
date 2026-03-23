@@ -1,0 +1,66 @@
+'use strict'
+
+App.factory('ModuleServices', [ '$http', '$q', 
+                                function($http, $q) 
+                                {
+	return {
+		getModules : function(role) 
+		{
+			return $http.post('http://localhost:8080/Nivesh_Development/getmodules/getmodule?role=' + role).then
+			(
+					function(response) 
+					{	
+						var data = response.data;
+						return data;
+					}
+			);
+		},
+		getFirstModules : function() 
+		{
+			return $http.post('http://localhost:8080/Nivesh_Development/getmodules/getFirstModules').then
+			(
+					function(response) 
+					{	
+						var data = response.data;
+						return data;
+					}
+			);
+		},
+		
+		deleteData : function(module_id) 
+		{
+			return $http.post('http://localhost:8080/Nivesh_Development/module/delete?id=' + module_id).then
+			(
+					function(response) 
+					{	
+						var data = response.data;
+						return data;
+					}
+			);
+		},
+		getModuleName : function(searchData) 
+		{
+			return $http.post('http://localhost:8080/Nivesh_Development/module/search?searchData=' + searchData).then(
+					function(response) 
+					{
+						var data = response.data;
+						return data;
+					});
+		},
+		updateData : function(editData) 
+		{
+			return $http.post('http://localhost:8080/Nivesh_Development/module/edit?editData=' + editData).then
+			(
+					function(response) 
+					{	
+						alert("In Response Services");
+						var data = response.data;
+						return data;
+					}
+			);
+		}
+
+	}
+                                }]);
+
+

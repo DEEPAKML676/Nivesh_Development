@@ -1,0 +1,43 @@
+package com.nivesh.bo;
+
+public class ReviewBO {
+	private String ipaddress;
+	private String review;
+	private String audit_action;
+	private String audit_date_time;
+	public String getIpaddress() {
+		return ipaddress;
+	}
+	public void setIpaddress(String ipaddress) {
+		this.ipaddress = ipaddress;
+	}
+	public String getReview() {
+		return review;
+	}
+	public void setReview(String review) {
+		this.review = review;
+	}
+	public String getAudit_action() {
+		return audit_action;
+	}
+	public void setAudit_action(String audit_action) {
+		this.audit_action = audit_action;
+	}
+	public String getAudit_date_time() {
+		return audit_date_time;
+	}
+	public void setAudit_date_time(String audit_date_time) {
+		this.audit_date_time = audit_date_time;
+	}
+	/* (non-Javadoc)
+	 * @see java.lang.Object#toString()
+	 */
+	@Override
+	public String toString() {
+		return "ReviewBO [ipaddress=" + ipaddress + ", review=" + review + ", audit_action=" + audit_action
+				+ ", audit_date_time=" + audit_date_time + "]";
+	}
+	
+	
+
+}

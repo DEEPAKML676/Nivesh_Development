@@ -1,0 +1,19 @@
+package com.nivesh.dao.wachlist;
+
+import java.util.List;
+
+import com.nivesh.bo.WatchListBO;
+import com.nivesh.dao.IDao;
+
+public interface IWatchListDao extends IDao{
+
+	public Object find(String userID);
+
+	public int find(int companyCode, String userID);
+
+	public List<WatchListBO> findAll(String userID);
+	
+
+
+
+}

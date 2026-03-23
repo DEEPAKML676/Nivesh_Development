@@ -1,0 +1,97 @@
+<%@ page language="java" contentType="text/html; charset=ISO-8859-1"
+	pageEncoding="ISO-8859-1"%>
+<%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core"%>
+<%@ taglib prefix="form" uri="http://www.springframework.org/tags/form"%>
+<!DOCTYPE html PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN" "http://www.w3.org/TR/html4/loose.dtd">
+<html ng-app="myApp">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=ISO-8859-1">
+<title>Insert title here</title>
+</head>
+<body >
+<!-- Content Wrapper. Contains page content -->
+	<div class="wrapper">
+		<!-- Content Header (Page header) -->
+		<div class="page-header"
+			style="margin-top: -5px; margin-left: 20px; margin-bottom: -10px">
+			<h3>User Refund Summary </h3>
+		</div>
+		<!-- Main content -->
+		<section class="content" >
+		<div class="box box-default col-md-9">
+			<div class="box-body">
+
+<div class="container">
+  <div class="row">
+  	<div class="col-md-6">
+<div>
+<c:if test="${empty userInfo1}">
+<h3>${status}</h3>
+</c:if>
+	<c:if test="${not empty userInfo1}">
+	<h3>Refund Successfully</h3>
+<div class="row"  >
+<!-- 				<div class="col-xs-9"> -->
+<!-- 					<div class="box"> -->
+<!-- 						<div class="box-header"> -->
+<!-- 							<h3 class="box-title"></h3> -->
+<!-- 						</div> -->
+						<!-- /.box-header -->
+						<div class="box-body">
+<%-- 						<c:forEach  items="${userInfo}" var="userInfo1"> --%>
+<%-- 						            BuyerName   :${userInfo1.buyer_name} --%>
+<%--  									Amount      :${userInfo1.amount} --%>
+<%-- 									Payment_Id  :${userInfo1.payment_id} --%>
+<%--  									Status      :${userInfo1.status} --%>
+<%--  									Currency    :${userInfo1.currency} --%>
+<%-- 									Email       :${userInfo1.email} --%>
+<%-- 									Phone       :${userInfo1.phone} --%>
+<%--  									Created_Date:${userInfo1.created_at} --%>
+<%--  							</c:forEach>		 --%>
+							<table id="proctable" class="table table-bordered table-hover"> 
+							
+							
+								<thead>
+								<tr>
+									<th>Payment Id</th>
+									<th>Refund Id</th>
+									<th>Status</th>
+									<th>Type</th>
+									<th>Body</th>
+									<th>Refund Amount</th>
+									<th>Total Amount</th>
+									<th>Created_Date</th>
+								</tr>
+								</thead>
+								<tbody>
+								<c:forEach  items="${userInfo1}" var="userInfo">
+								<tr  style="color: green">
+
+									<td>${userInfo.payment_id}</td>
+									<td>${userInfo.refund_id}</td>
+									<td>${userInfo.status}</td>
+									<td>${userInfo.type}</td>
+									<td>${userInfo.body}</td>
+									<td>${userInfo.refund_amount}</td>
+									<td>${userInfo.total_amount}</td>
+									<td>${userInfo.created_at}</td>
+									
+								</tr>
+								</c:forEach>
+								</tbody>
+							</table>
+						</div>
+<!-- 					</div> -->
+<!-- 				</div> -->
+			</div>
+	</c:if>
+	</div>
+	  </div> 
+  </div>
+</div>
+				</div>
+				</div>
+				</section>
+				</div>
+</body>
+</html>

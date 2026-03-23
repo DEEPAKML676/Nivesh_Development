@@ -1,0 +1,221 @@
+<%@ page language="java" contentType="text/html; charset=ISO-8859-1"
+	pageEncoding="ISO-8859-1"%>
+<%@taglib uri="http://www.springframework.org/tags/form" prefix="form"%>
+<%@taglib uri="http://www.springframework.org/tags" prefix="spring"%>
+<%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core"%>
+<!DOCTYPE html>
+<html ng-app="myApp">
+<head>
+<script type="text/javascript"
+	src="<c:url value="/resources/angular/controller/portfolio_controller.js"/>"></script>
+<script type="text/javascript"
+	src="<c:url value="/resources/angular/service/portfolio_service.js"/>"></script>
+
+</head>
+<body>
+
+
+
+	<div class="wrapper" ng-controller="PortfolioController">
+		<!-- Content Header (Page header) -->
+		<div class="page-header" style="margin-top: -5px; margin-left: 20px;">
+			<h2>My Portfolio</h2>
+		</div>
+		<!-- Main content -->
+		<section class="content">
+			<div class="box box-default col-md-9">
+				<div class="box-header with-border">
+					<h3 class="box-title">Company Search</h3>
+				</div>
+				<div class="box-body">
+				<div align="center" style="color: red; margin-bottom: 10px;">{{errMsg}}</div>
+					<div class="row">
+						<div class="col-md-9">
+							<div class="col-md-3" style="padding-top: 7px">
+								<label>Company Name:</label>
+							</div>
+							<div class="col-md-3">
+								<div class="form-group" style="margin-left: -40px;">
+									<input type="text" name="scname" ng-model="scname"
+										class="form-controll input-sm"
+										placeholder="Enter Company Name"
+										ng-keypress="checkIfEnterKeyWasPressed($event)" />
+								</div>
+							</div>
+							<div class="col-md-3" style="margin-left: -20px">
+								<div class="form-group">
+									<button type="button" ng-click="searchName()"
+										class="btn btn-primary">Search</button>
+								</div>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+
+
+			<div class="row" ng-show="show_1">
+				<div class="col-xs-9">
+					<div class="box">
+						<div class="box-header">
+							<h3 class="box-title"></h3>
+							<small>Search Result for "{{scname}}"</small>
+						</div>
+						<!-- /.box-header -->
+						<div class="box-body">
+							<table id="proctable" class="table table-bordered table-hover">
+								<tr>
+									<th>No</th>
+									<th>Company Name</th>
+									<th>Company Code</th>
+									<th>Add</th>
+								</tr>
+								<tr ng-repeat="data in suggestions track by $index"
+									id="item{{data}}">
+									<td>{{$index+1}}</td>
+									<td>{{data.companyName}}</td>
+									<td>{{data.companyCode}}</td>
+									<td align="center" width="10%"><a href=""
+										data-ng-click="addStock(data)"> <img
+											src="<c:url value="/resources/dist/img/add.png"/>"
+											class="img-responsive" />
+									</a></td>
+								</tr>
+							</table>
+						</div>
+					</div>
+				</div>
+			</div>
+			<!--/.col  -->
+
+
+			<form:form method="POST"
+				action="${pageContext.request.contextPath}/companydata/addstock"
+				name="form" novalidate="true">
+				
+				<div class="form-horizontal" ng-show="show_2"  id="scroll">
+			
+					<div class="row" id="myModal">
+						<div class="col-xs-11">
+							<div class="panel panel-default">
+								<div class="panel-heading">
+									<span class="lead">Add Stocks </span>
+								</div>
+								<div class="box-body" >
+	
+									<div class="row">
+										<div class="form-group col-md-12">
+											<div class="col-md-3"></div>
+											<div class="col-md-3">
+												<div style="color: red;"
+													ng-show="form.date.$error.required && (form.date.$dirty || submitted)"
+													class="help-block">Date is required.</div>
+												<div class="form-group"
+													ng-class="{ 'has-error' : form.date.$invalid && (form.date.$dirty || submitted)}"></div>
+											</div>
+
+											<div class="col-md-3"
+												style="margin-bottom: -30px; margin-left: 40px">
+												<div style="color: red;"
+													ng-show="form.price.$error.required && (form.price.$dirty || submitted)"
+													class="help-block">Price is required.</div>
+													<span style="color: red"
+											ng-show="form.price.$error.maxlength " class="help-block">Length
+											less than 8</span>
+												<span style="color: red;"
+													ng-show="form.price.$invalid && form.price.$error.pattern && (form.price.$dirty || submitted)"
+													class="help-block">Only positive Digit is allow & pre zero is not allow & After point value required...... </span>
+												<div class="form-group"
+													ng-class="{ 'has-error' : form.price.$invalid && (form.price.$dirty || submitted)}"></div>
+											</div>
+											<div class="col-md-3"
+												style="margin-bottom: -30px; margin-left: 780px;">
+
+												<div style="color: red;"
+													ng-show="form.shares.$error.required && (form.shares.$dirty || submitted)"
+													class="help-block">Quantity is required.</div>
+													<span style="color: red"
+											ng-show="form.shares.$error.maxlength " class="help-block">Length
+											less than 5</span>
+													
+												<span style="color: red;"
+													ng-show="form.shares.$invalid && form.shares.$error.pattern && (form.shares.$dirty || submitted)"
+													class="help-block">Only positive Digit is allow & pre zero is not allow  </span>
+												<div class="form-group"
+													ng-class="{ 'has-error' : form.shares.$invalid && (form.shares.$dirty || submitted)}"></div>
+											</div>
+										</div>
+									</div>
+									
+									<fieldset ng-repeat="company in companyList"> 
+										<div class="row">
+										
+										
+											<div class="form-group col-md-12">
+												<label class="col-md-1 control-lable" for="file"
+													style="margin-top: 7px">Company</label>
+												<div class="col-md-2" style="">
+													<input type="text" value="{{company.companyName}}"
+														name="company" class=" form-control input-sm" readonly />
+													<input type="hidden" value="{{company.companyCode}}"
+														name="sc_code" class=" form-control input-sm" />
+
+												</div>
+
+												
+												<label class="col-md-1 control-lable" for="file"
+													style="margin-top: 7px">Date</label>
+												<div class="col-md-2" style="margin-left: -40px">
+												
+													<input type="text" ui-date required name="date" ng-mode="date"
+														class="form-control input-sm" placeholder="Select Date"
+														>
+												</div>
+
+												<label class="col-md-1 control-lable" for="file"
+													style="margin-top: 7px">Price</label>
+												<div class="col-md-2" style="margin-left: -40px">
+													<input type="text" name="price" ng-model="price"
+														ng-pattern="/^(([1-9][0-9]*)|(([0-9]*)\.([0-9]*)))$/" ng-maxlength="8" class="form-control input-sm"
+														placeholder="Enter stock price" required />
+
+												</div>
+
+												<label class="col-md-2 control-lable" for="file"
+													style="margin-top: 7px">No.of Shares</label>
+												<div class="col-md-1" style="margin-left: -75px">
+													<input type="text" style="width: 100px" name="shares" ng-model="shares"
+														ng-pattern="/^[1-9][0-9]*$/" ng-maxlength="6"  class="form-control input-sm"
+														placeholder="Enter quantity" required /></div>
+												<div class="col-md-1" style="margin-left: 20px"><a href=""
+														ng-click="removeCompany(company)"><img
+														src="<c:url value="/resources/dist/img/remove.png"/>"
+														class="img-responsive" height="15" width="15"> </a>
+												</div>
+											</div>
+
+										</div>
+									</fieldset>
+
+									<div class="col-md-11" style="margin-left: -35px">
+										<button type="submit" class="btn btn-primary pull-right"
+											ng-disabled="form.$invalid">Add Stock</button>
+									</div>
+								</div>
+							</div>
+							<!-- /.box-body -->
+						</div>
+						<!-- /.box -->
+					</div>
+					<!-- /.col -->
+				</div>
+				<!-- /.row -->
+			</form:form>
+		</section>
+		<!-- /.content -->
+	</div>
+	<!-- /.wrapper -->
+	
+	
+</body>
+</html>

@@ -1,0 +1,15 @@
+package com.nivesh.service.signup;
+
+import com.nivesh.command.signup.SignupCommand;
+import com.nivesh.dao.IDao;
+
+public interface ISignupService  extends IDao{
+
+	 public int checkUserName(String userName);
+	 public String userRegistration( SignupCommand signupCommand) ;
+	public int checkEmailId(String emailAddress);
+	public int checkPhoneId(String phoneNO);
+	public int updateEmailId(String email, String uname);
+	public int updatePhoneNo(String mobile, String uname);
+
+}

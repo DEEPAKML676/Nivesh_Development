@@ -1,0 +1,390 @@
+<%@ page language="java" contentType="text/html; charset=ISO-8859-1"
+	pageEncoding="ISO-8859-1"%>
+<!DOCTYPE html>
+<html>
+<head>
+</head>
+<body  ng-app="myApp">
+	<div class="wrapper">
+		<!-- Content Header (Page header) -->
+
+		<div class="container">
+			<div class="page-header">
+			<h2>About Us</h2>
+</div>
+			<div class="col-md-10">
+				<div class="panel panel-info">
+					<div class="panel-heading">
+						<h4>Our Mission</h4>
+					</div>
+					<div class="panel-body">
+						<p>Lorem ipsum dolor sit amet, consectetur adipisicing elit.
+							Sint, explicabo dolores ipsam aliquam inventore corrupti eveniet
+							quisquam quod totam laudantium repudiandae obcaecati ea
+							consectetur debitis velit facere nisi expedita vel?</p>
+					</div>
+				</div>
+			</div>
+
+
+<div class="container">
+    <div class="row">
+        <div class="row">
+            <div class="col-md-9">
+                <h3>Our Services</h3>
+            </div>
+            <div class="col-md-3">
+                <!-- Controls -->
+                <div class="controls hidden-xs">
+                    <a class="left fa fa-chevron-left btn btn" href="#carousel-example"
+                        data-slide="prev"></a><a class="right fa fa-chevron-right btn" href="#carousel-example"
+                            data-slide="next"></a>
+                </div>
+            </div>
+        </div>
+        <div id="carousel-example" class="carousel slide hidden-xs" data-ride="carousel"  style="padding-left: 100px">
+            <!-- Wrapper for slides -->
+            <div class="carousel-inner">
+                <div class="item active">
+                    <div class="row">
+                        <div class="col-sm-3">
+                            
+                            <div class="col-item">
+                                <div class="info">
+                                    <div class="row">
+                                        <div class="price col-md-6">
+                                            <h5>Service 1</h5>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="photo">
+                                    <img src="http://www.prepbootstrap.com/Content/images/template/productslider/product_001.jpg" class="img-responsive" alt="a" />
+                                </div>
+                                <div class="info">
+                                    <div class="separator clear-left">
+                                       Information<br>
+                                       Services<br>
+                                       brief<br>
+                                    </div>
+                                    <div class="clearfix">
+                                    </div>
+                                </div>
+                            </div>
+                       
+                        </div>
+
+                        <div class="col-sm-3">
+                                 <div class="col-item">
+                                <div class="info">
+                                    <div class="row">
+                                        <div class="price col-md-6">
+                                            <h5>Service 1</h5>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="photo">
+                                    <img src="http://www.prepbootstrap.com/Content/images/template/productslider/product_001.jpg" class="img-responsive" alt="a" />
+                                </div>
+                                <div class="info">
+                                    <div class="separator clear-left">
+                                       Information<br>
+                                       Services<br>
+                                       brief<br>
+                                    </div>
+                                    <div class="clearfix">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-sm-3">
+                               <div class="col-item">
+                                <div class="info">
+                                    <div class="row">
+                                        <div class="price col-md-6">
+                                            <h5>Service 1</h5>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="photo">
+                                    <img src="http://www.prepbootstrap.com/Content/images/template/productslider/product_001.jpg" class="img-responsive" alt="a" />
+                                </div>
+                                <div class="info">
+                                    <div class="separator clear-left">
+                                       Information<br>
+                                       Services<br>
+                                       brief<br>
+                                    </div>
+                                    <div class="clearfix">
+                                    </div>
+                                </div>
+                            </div>                        </div>
+                    </div>
+                </div>
+                <div class="item">
+                    <div class="row">
+                        <div class="col-sm-3">
+                                <div class="col-item">
+                                <div class="info">
+                                    <div class="row">
+                                        <div class="price col-md-6">
+                                            <h5>Service 1</h5>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="photo">
+                                    <img src="http://www.prepbootstrap.com/Content/images/template/productslider/product_001.jpg" class="img-responsive" alt="a" />
+                                </div>
+                                <div class="info">
+                                    <div class="separator clear-left">
+                                       Information<br>
+                                       Services<br>
+                                       brief<br>
+                                    </div>
+                                    <div class="clearfix">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-sm-3">
+                                <div class="col-item">
+                                <div class="info">
+                                    <div class="row">
+                                        <div class="price col-md-6">
+                                            <h5>Service 1</h5>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="photo">
+                                    <img src="http://www.prepbootstrap.com/Content/images/template/productslider/product_001.jpg" class="img-responsive" alt="a" />
+                                </div>
+                                <div class="info">
+                                    <div class="separator clear-left">
+                                       Information<br>
+                                       Services<br>
+                                       brief<br>
+                                    </div>
+                                    <div class="clearfix">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-sm-3">
+                               <div class="col-item">
+                                <div class="info">
+                                    <div class="row">
+                                        <div class="price col-md-6">
+                                            <h5>Service 1</h5>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="photo">
+                                    <img src="http://www.prepbootstrap.com/Content/images/template/productslider/product_001.jpg" class="img-responsive" alt="a" />
+                                </div>
+                                <div class="info">
+                                    <div class="separator clear-left">
+                                       Information<br>
+                                       Services<br>
+                                       brief<br>
+                                    </div>
+                                    <div class="clearfix">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                      
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.col-item
+{
+    border: 2px solid #2323A1;
+    border-radius: 5px;
+    background: #FFF;
+}
+.col-item .photo img
+{
+    margin: 0 auto;
+    width: 100%;
+}
+
+.col-item .info
+{
+    padding: 10px;
+    border-radius: 0 0 5px 5px;
+    margin-top: 1px;
+}
+.col-item:hover .info {
+    background-color: rgba(215, 215, 244, 0.5); 
+}
+.col-item .price
+{
+    /*width: 50%;*/
+    float: left;
+    margin-top: 5px;
+}
+
+.col-item .price h5
+{
+    line-height: 20px;
+    margin: 0;
+}
+
+.price-text-color
+{
+    color: #00990E;
+}
+
+.col-item .info .rating
+{
+    color: #003399;
+}
+
+.col-item .rating
+{
+    /*width: 50%;*/
+    float: left;
+    font-size: 17px;
+    text-align: right;
+    line-height: 52px;
+    margin-bottom: 10px;
+    height: 52px;
+}
+
+.col-item .separator
+{
+    border-top: 1px solid #FFCCCC;
+}
+
+.clear-left
+{
+    clear: left;
+}
+
+.col-item .separator p
+{
+    line-height: 20px;
+    margin-bottom: 0;
+    margin-top: 10px;
+    text-align: center;
+}
+
+.col-item .separator p i
+{
+    margin-right: 5px;
+}
+.col-item .btn-add
+{
+    width: 50%;
+    float: left;
+}
+
+.col-item .btn-add
+{
+    border-right: 1px solid #CC9999;
+}
+
+.col-item .btn-details
+{
+    width: 50%;
+    float: left;
+    padding-left: 10px;
+}
+.controls
+{
+    margin-top: 20px;
+}
+[data-slide="prev"]
+{
+    margin-right: 10px;
+}
+</style>
+<br><br>
+
+
+
+
+
+
+
+			<div class="col-md-12">
+				<div class="panel panel-info">
+					<div class="panel-heading">
+						<h4>Our Team</h4>
+					</div>
+					<div class="panel-body">
+						<div class="col-lg-2 text-center">
+							<img class="img-circle img-responsive img-center"
+								src="" alt="">
+							<h5>
+								Ramanand Tyagi <small>Job Title</small>
+							</h5>
+							<p>What does this team member to? Keep it short! This is also
+								a great spot for social links!</p>
+						</div>
+						
+						<div class="col-lg-2 text-center">
+							<img class="img-circle img-responsive img-center"
+								src="" alt="">
+							<h5>
+								Privil Shiva<br> <small>Job Title</small>
+							</h5>
+							<p>What does this team member to? Keep it short! This is also
+								a great spot for social links!</p>
+						</div>
+						<div class="col-lg-2 text-center">
+							<img class="img-circle img-responsive img-center"
+								src="" alt="">
+							<h5>
+								Amit Kumar<br> <small>Job Title</small>
+							</h5>
+							<p>What does this team member to? Keep it short! This is also
+								a great spot for social links!</p>
+						</div>
+						<div class="col-lg-2 text-center">
+							<img class="img-circle img-responsive img-center"
+								src="" alt="">
+							<h5>
+								Jitendra Kumar <small>Job Title</small>
+							</h5>
+							<p>What does this team member to? Keep it short! This is also
+								a great spot for social links!</p>
+						</div>
+						<div class="col-lg-2 text-center">
+							<img class="img-circle img-responsive img-center"
+								src="" alt="">
+							<h5>
+								Sandeep Kumar <small>Job Title</small>
+							</h5>
+							<p>What does this team member to? Keep it short! This is also
+								a great spot for social links!</p>
+						</div>
+						<div class="col-lg-2 text-center">
+							<img class="img-circle img-responsive img-center"
+								src="" alt="">
+							<h5>
+								Sunil Gauswami <small>Job Title</small>
+							</h5>
+							<p>What does this team member to? Keep it short! This is also
+								a great spot for social links!</p>
+						</div>
+						
+					</div>
+				</div>
+			</div>
+
+		</div>
+	</div>
+</body>
+</html>

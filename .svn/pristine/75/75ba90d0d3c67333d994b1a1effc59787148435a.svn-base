@@ -1,0 +1,12 @@
+package com.nivesh.dao;
+
+public class PaymentSqlConstant {
+
+	public static final String INSERT_USERPAYMENT_INFO="insert into niv_payment_history(payment_request_id,payment_id,buyer_name,email,phone,status,currency,amount,fees,created_at,active,audit_action,audit_date_time) values(?,?,?,?,?,?,?,?,?,?,?,?,?)";
+	public static final String EXTRACT_USERPAYMENT_INFO="select payment_request_id,payment_id,buyer_name,email,phone,status,currency,amount,fees,created_at from niv_payment_history where buyer_name=? and created_at=?";
+	public static final String EXTRACT_PAYMENTREFUND_INFO="select payment_request_id,payment_id,buyer_name,email,phone,status,currency,amount,fees,created_at from niv_payment_history where buyer_name=? and payment_id=?";
+	
+	public static final String UPDATE_USERREFUND_INFO="update niv_payment_history set refund_id=?,status=?,type=?,body=?,refund_amount=?,total_amount=?,created_at=?,active=?,audit_action=?,audit_date_time=? where payment_id=?" ;
+	public static final String EXTRACT_USERREFUND_INFO="select payment_id,refund_id,status,type,body,refund_amount,total_amount,created_at from niv_payment_history where payment_id=?";
+	
+}

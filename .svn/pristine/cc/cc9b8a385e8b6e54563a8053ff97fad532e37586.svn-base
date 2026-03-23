@@ -1,0 +1,12 @@
+package com.nivesh.exception;
+
+public class BaseException extends RuntimeException {
+
+
+	public BaseException(String errCode,String message) {
+		super(message);
+	}
+//	public BaseException(String errCode) {
+//		super(errCode);
+//	}
+}

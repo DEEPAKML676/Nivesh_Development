@@ -1,0 +1,46 @@
+package com.nivesh.service.payment;
+
+import java.net.URISyntaxException;
+import java.util.List;
+import java.util.Map;
+
+import javax.servlet.http.HttpServletRequest;
+import javax.servlet.http.HttpServletResponse;
+
+import org.json.JSONException;
+import org.springframework.http.ResponseEntity;
+
+import com.nivesh.bo.PaymentHistoryBO;
+import com.nivesh.command.payment.UserPaymentCommand;
+
+public interface IPaymentService {
+
+
+	List<PaymentHistoryBO> getPaymentStatus(String payment_request_id, String paymentRequestStatus_url, String api_key, String auth_token, String duration) throws JSONException;
+
+	//Map<String, String> makePayment(UserPaymentCommand userPaymentCommand, String api_key, String auth_token, String paymentRequestStatus_url) throws URISyntaxException;
+
+	Map<String, String> makePayment(UserPaymentCommand userPaymentCommand, Map<String, String> contextPatameterMap) throws URISyntaxException;
+
+	List<PaymentHistoryBO> getUserPaymentDEtails(UserPaymentCommand userPaymentCommand);
+
+	List<PaymentHistoryBO> getRefundRequest(UserPaymentCommand userPaymentCommand,
+			Map<String, String> contextPatameterMap) throws JSONException;
+
+
+	//int savePayemntInfo(Map<String, String> requestMap, String duration);
+
+	//List<PaymentHistoryBO> getPaymentWebHookDetails(String userName, String created);
+
+	//int checkSameRequestId(String payment_request_id);
+
+	//int updateRefundInfo(Map<String, String> requestMap);
+
+	List<PaymentHistoryBO> saveAndExtractPayemntInfo(Map<String, String> requestMap, String duration);
+
+	List<PaymentHistoryBO> updateAndExtractRefundInfo(Map<String, String> requestMap);
+
+	List<PaymentHistoryBO> storeAndExtractPayFailureInfo(Map<String, String> requestMap);
+
+
+}

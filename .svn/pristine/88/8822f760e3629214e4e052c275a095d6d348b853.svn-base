@@ -1,0 +1,8 @@
+package com.nivesh.exception;
+
+public class UserProfileException extends BaseException {
+
+	public UserProfileException(String Message) {
+		super( Message);
+	}
+}

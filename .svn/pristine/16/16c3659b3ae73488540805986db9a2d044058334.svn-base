@@ -1,0 +1,23 @@
+package com.nivesh.service.watchlist;
+
+import java.text.ParseException;
+import java.util.List;
+
+import com.nivesh.bo.WatchListBO;
+import com.nivesh.command.watchlist.WatchlistCommand;
+
+public interface IWatchListService {
+
+	public int addToWatchList(WatchListBO watchListBO, String userName);
+
+	public List<WatchListBO> getWatchList(String userName);
+
+	public List<WatchListBO> getWatchList(int companyCode, String userName);
+
+	public int updateWatchList(WatchlistCommand watchlistCommand, String userId) throws ParseException;
+
+	public int deleteWatchList(int companyCode, String userId);
+
+	
+
+}

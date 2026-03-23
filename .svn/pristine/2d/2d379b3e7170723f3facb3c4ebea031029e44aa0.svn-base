@@ -1,0 +1,22 @@
+package com.nivesh.controller.payment;
+
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestMethod;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
+
+import com.nivesh.command.payment.UserPaymentCommand;
+
+@RestController
+@RequestMapping(method=RequestMethod.POST,value="/webhook")
+public class RestControllerClass {
+	public UserPaymentCommand getUserPaymentCommand(@RequestParam String scope, @RequestParam String request_id)
+	{
+		
+		System.out.println("scope"+scope);
+		System.out.println("request_id"+request_id);
+		return null;
+		
+	}
+
+}

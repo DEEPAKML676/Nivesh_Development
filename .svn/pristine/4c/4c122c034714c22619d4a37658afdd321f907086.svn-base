@@ -1,0 +1,59 @@
+package com.nivesh.controller.watchlist;
+
+import java.util.List;
+
+import javax.servlet.http.HttpServletRequest;
+import javax.servlet.http.HttpSession;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.ModelMap;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestMethod;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.ResponseBody;
+
+import com.nivesh.bo.ActiveCompanyListBO;
+import com.nivesh.bo.UserSessionBO;
+import com.nivesh.bo.WatchListBO;
+import com.nivesh.service.watchlist.IWatchListService;
+
+@Controller
+@RequestMapping("/watchlist")
+public class WatchListController {
+
+
+	@Autowired
+	IWatchListService iWatchListService;
+	
+	@RequestMapping(value="/dropdown", method=RequestMethod.POST)
+	public @ResponseBody List<ActiveCompanyListBO> getCompanyForDropDown(@RequestParam String companyName){
+		List<ActiveCompanyListBO> companyNameList = null;
+		companyNameList=iWatchListService.getCompanyDropDown(companyName);
+		System.out.println(companyNameList);
+		return companyNameList;
+		
+	}
+	
+	/**
+	 * Function : To display added stocks in watchlist
+	 * @param companyName
+	 * @param companyCode
+	 * @param modelMap
+	 * @param request
+	 * @return integer
+	 */
+	@RequestMapping(value="/addwatchlist" , method=RequestMethod.POST)
+	public @ResponseBody int WatchList(@RequestParam String companyName,@RequestParam String companyCode, ModelMap modelMap,HttpServletRequest request){
+		HttpSession session = request.getSession(false);
+		UserSessionBO sessionBO = (UserSessionBO) session.getAttribute("sessionBO");
+		WatchListBO watchListBO=null;
+		watchListBO = new WatchListBO();
+		String userID = sessionBO.getUserName();
+		watchListBO.setCompany_code(Integer.parseInt(companyCode));
+		watchListBO.setCompany_name(companyName);
+		int i=iWatchListService.addToWatchList(watchListBO,userID);
+		return i;
+		
+	}
+}

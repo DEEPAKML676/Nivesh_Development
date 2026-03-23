@@ -1,0 +1,354 @@
+<%@ page language="java" contentType="text/html; charset=ISO-8859-1"
+	pageEncoding="ISO-8859-1"%>
+<%@taglib uri="http://www.springframework.org/tags/form" prefix="form"%>
+<%@taglib uri="http://www.springframework.org/tags" prefix="spring"%>
+<%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core"%>
+<!DOCTYPE html>
+<html ng-app="myApp">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script type="text/javascript"
+	src="<c:url value="/resources/angular/controller/watchlist_Controller.js"/>"></script>
+<script type="text/javascript"
+	src="<c:url value="/resources/angular/service/watchlist_Service.js"/>"></script>
+<link rel="stylesheet"
+	href="<c:url value="/resources/css/stickyNotes.css"/>" />
+
+</head>
+<body>
+	<div class="wrapper">
+		<!-- Content Header (Page header) -->
+		<!-- Main content -->
+		<section class="content" ng-controller="WatchListController">
+				<c:if test="${not empty Updationstatus}">
+								<div class="row" id="hideMe">
+									<div class="col-md-12" align="center">
+										<h3 style="color: green;">${Updationstatus}</h3>
+									</div>
+								</div>
+				</c:if>
+			<div class="page-header" style="margin-top: -5px; margin-left: 15px;">
+				<font size="6px">My Watchlist</font> <font id="ul" size="2px" style="font-weight: bold;">
+					<font id="li">
+						<p style="padding-top: 10px; padding-left: 15px">
+							<font color="blue"> <a
+								href="${pageContext.request.contextPath}/graphpattern/graph/selectCompny?companyName=${BSESensexValue.companyName}">${BSESensexValue.companyName }</a>:
+							</font> ${BSESensexValue.current_Value } <small><c:if
+									test="${BSESensexValue.chang_points <=0 }">
+									<font color="red">[&#9660;${BSESensexValue.chang_points }(${BSESensexValue.change_per }%)]</font>
+								</c:if> <c:if test="${BSESensexValue.chang_points >0 }">
+									<font color="green">[&#9650;${BSESensexValue.chang_points }(${BSESensexValue.change_per }%)]</font>
+								</c:if></small>
+						</p>
+				</font>
+				</font>
+			</div>
+
+
+
+	
+				<div class="row">
+					<%-- <div align="center" id="hideMe">
+						<font color="green" size="4px">${listInfo} </font>
+					</div> --%>
+					
+					<div class="box box-default col-md-11">
+						<div class="box-header with-border">
+
+						</div>
+						
+						<div class="box-body">
+						<c:if test="${not empty WatchList }">
+							<form:form class="form-horizontal" method="POST">
+								<div class="row">
+									<div class="col-md-12 table-responsive">
+										<table class="table table-bordered">
+											<thead>
+												<tr>
+													<th width="25%">Company Name</th>
+													<th width="9%">Buy Date</th>
+													<th>Buy Rate</th>
+													<th>Quantity</th>
+													<th>Live Price</th>
+													<th>IntraDay Gain/Loss</th>
+													<th>IntraDay High</th>
+													<th>Intraday Low</th>
+													<th>OverAll Gain/Loss</th>
+													<th>OverAll Appreciation(%)</th>
+													<th>Latest_Value</th> 
+													<th>#</th>
+												</tr>
+											</thead>
+											<tbody>
+												<c:forEach items="${WatchList }" var="watchlist">
+													<c:if test="${watchlist.gain_loss<0}">
+														<tr class="danger">
+															<td><a
+																href="${pageContext.request.contextPath}/graphpattern/graph/selectCompny?companyName=${watchlist.company_name}"><c:out
+																		value="${watchlist.company_name}" /></a></td>
+															<td><c:out value="${watchlist.buy_date}" /></td>
+															<td><c:out value="${watchlist.buy_price}" /></td>
+															<td><c:out value="${watchlist.no_of_shrs}" /></td>
+															 <td><c:out value="${watchlist.liveprice}" /></td>
+															<c:if test="${watchlist.changevalue>=0}">
+															  <td><c:out value="${watchlist.changevalue}" /><font color="green">[&#9650;(${watchlist.percentageChange}%)]</font></td>
+															 </c:if>
+															<c:if test="${watchlist.changevalue<0}">
+															 <td><c:out value="${watchlist.changevalue}" /><font color="red">[&#9660;(${watchlist.percentageChange}%)]</font></td>
+															</c:if>
+															<td><c:out value="${watchlist.intradayHigh}" /></td>
+															<td><c:out value="${watchlist.intradayLow}" /></td>
+															<td style="color: red"><c:out
+																	value="${watchlist.gain_loss}" /></td>
+														  <td><c:out value="${watchlist.overallpercetageChange}" /><font color="red">[&#9660;]</font></td>
+															<td ><c:out
+																	value="${watchlist.latest_value}" /></td> 
+
+															<td><input id="${watchlist.company_code}" type="checkbox"
+																value="${watchlist.company_code}"
+																ng-checked="selection.indexOf('${watchlist.company_code}') > -1"
+																ng-click="toggleSelection('${watchlist.company_code}')" /></td>
+														</tr>
+													</c:if>
+													<c:if test="${watchlist.gain_loss>=0}">
+													<tr>
+															<td><a
+																href="${pageContext.request.contextPath}/graphpattern/graph/selectCompny?companyName=${watchlist.company_name}"><c:out
+																		value="${watchlist.company_name}" /></a></td>
+															<td><c:out value="${watchlist.buy_date}" /></td>
+															<td><c:out value="${watchlist.buy_price}" /></td>
+															<td><c:out value="${watchlist.no_of_shrs}" /></td>
+															 <td><c:out value="${watchlist.liveprice}" /></td>
+															 <c:if test="${watchlist.changevalue>=0}">
+															  <td><c:out value="${watchlist.changevalue}" /><font color="green">[&#9650;(${watchlist.percentageChange}%)]</font></td>
+															 </c:if>
+															<c:if test="${watchlist.changevalue<0}">
+															 <td><c:out value="${watchlist.changevalue}" /><font color="red">[&#9660;(${watchlist.percentageChange}%)]</font></td>
+															</c:if>
+															<td><c:out value="${watchlist.intradayHigh}" /></td>
+															<td><c:out value="${watchlist.intradayLow}" /></td>
+															<td style="color: green"><c:out
+																	value="${watchlist.gain_loss}" /></td>
+														  <td><c:out value="${watchlist.overallpercetageChange}" /><font color="green">[&#9650;]</font></td>
+															<td ><c:out
+																	value="${watchlist.latest_value}" /></td> 
+
+															<td><input id="${watchlist.company_code}" type="checkbox"
+																value="${watchlist.company_code}"
+																ng-checked="selection.indexOf('${watchlist.company_code}') > -1"
+																ng-click="toggleSelection('${watchlist.company_code}')" /></td>
+														</tr>
+													</c:if>
+												</c:forEach>
+											</tbody>
+										</table>
+									</div>
+								</div>
+								<!-- Here inside input hidden box i pass company name when we checked checkbox and that form name we are take as a value in in controller getSellByNames @RequestParam(value = "companyName",required=true) -->
+								<input type="hidden" name="companyName" value="{{flag}}">
+								<div class="row">
+									<div class="col-md-12" align="right">
+										<button type="button" class="btn btn-success "
+											onclick="location.href='${pageContext.request.contextPath}/graphpattern/graph/home'"
+											value="Buy Stock">Add</button>
+										&nbsp;
+										<button type="button" ng-click="editStock()"
+											class="btn btn-info" ng-disabled="checkList()">Edit</button>
+										&nbsp;
+										<button type="button" ng-click="deleteStock()"
+											class="btn btn-danger" ng-disabled="checkList()">Delete</button>
+
+									</div>
+								</div>
+							</form:form>
+							</c:if>
+							<c:if test="${empty WatchList }">
+							<div class="box-body" align="center">
+								<h3 style="color: blue;">NO RECORD FOUND !!!! </h3>
+									<div class="col-md-12" align="right">
+										<button type="button" class="btn btn-success "
+											onclick="location.href='${pageContext.request.contextPath}/graphpattern/graph/home'"
+											value="Buy Stock">Add</button>
+
+									</div>
+							</div>
+							</c:if>
+						
+						</div>
+					</div>
+
+				</div>
+			<%-- </c:if> --%>
+
+			<div class="row" ng-show="show_3" id="scrolldown1">
+				<form class="form-horizontal" method="POST" name="form1"
+					action="${pageContext.request.contextPath}/graphpattern/update"
+					novalidate="true">
+					<div class="box box-default col-md-11">
+						<div class="box-header with-border">
+							<h3 class="box-title">Edit Stock</h3>
+							<div class="box-tools pull-right">
+								<a href="" ng-click="closeEdit()"><span
+									class="glyphicon glyphicon-remove"></span></a>
+							</div>
+						</div>
+						<div class="box-body">
+							<table class="table table-bordered table-hover">
+
+								<div class="form-group col-md-12">
+									<div class="col-md-3"></div>
+									<div class="col-md-3">
+										<div class="form-group"
+											ng-class="{ 'has-error' : form.date.$invalid && (form.date.$dirty || submitted)}"></div>
+									</div>
+
+									<div class="col-md-3"
+										style="margin-bottom: -30px; margin-left: 40px">
+										<div class="form-group"
+											ng-class="{ 'has-error' : form.price.$invalid && (form.price.$dirty || submitted)}"></div>
+									</div>
+									<div class="col-md-3"
+										style="margin-bottom: -30px; margin-left: 780px;">
+										<div class="form-group"
+											ng-class="{ 'has-error' : form.shares.$invalid && (form.shares.$dirty || submitted)}"></div>
+									</div>
+								</div>
+
+								<thead>
+									<tr>
+
+										<th>Company Code</th>
+										<th width="400px">Company Name</th>
+										<th>Buy Date</th>
+										<th>Buy Rate</th>
+										<th>No of Shares</th>
+									</tr>
+								</thead>
+								<tbody>
+
+									<tr ng-repeat="watchlist in ListOfEditValue">
+
+										<td><input type="text" id="companyCode" name="companyCode"
+											class="form-control input-sm" value={{watchlist.company_code}}
+											readonly="readonly" /></td>
+										<td><input type="text" id="companyName" name="companyName"
+											class="form-control input-sm" value={{watchlist.company_name}}
+											readonly="readonly" /></td>
+										<td><ng-form name="dateForm"> <input
+												type="text" ui-date ng-model="watchlist.buy_date"
+												class="form-control input-sm" name="buyDate"
+												required="required" /> <span
+												style="color: red;" ng-show="dateForm.buyDate.$error.required"
+												class="help-block">Date is required.</span> </ng-form></td>
+
+										<td><ng-form name="priceForm"> <input
+												type="text" ng-model="watchlist.buy_price" ng-maxlength="8"
+												name="buyRate"
+												ng-pattern="/^(([1-9][0-9]*)|(([0-9]*)\.([0-9]*)))$/"
+												class="form-control input-sm" placeholder="price"
+												required="required" /> <span
+												style="color: red;"
+												ng-show="priceForm.buyRate.$error.required && (priceForm.buyRate.$dirty || submitted)"
+												class="help-block">Price is required.</span> <span
+												style="color: red"
+												ng-show="priceForm.buyRate.$error.maxlength && (priceForm.buyRate.$dirty || submitted)"
+												class="help-block">price Length less than 8 required</span>
+											<span style="color: red"
+												ng-show="priceForm.buyRate.$error.pattern && (priceForm.buyRate.$dirty || submitted) "
+												class="help-block">Only Positive Numerical Value Allowed.</span> </ng-form></td>
+
+										<td><ng-form name="shareForm"> <input
+												type="text" ng-model="watchlist.no_of_shrs" ng-maxlength="6"
+												name="shares" ng-pattern="/^[1-9][0-9]*$/"
+												class="form-control input-sm" placeholder="quantity"
+												ng-bind={{company.no_of_shrs}} required="required" /> <span
+												style="color: red;"
+												ng-show="shareForm.shares.$error.required && (shareForm.shares.$dirty || submitted)"
+												class="help-block">Quantity is required.</span> <span
+												style="color: red"
+												ng-show="shareForm.shares.$error.maxlength && (shareForm.shares.$dirty || submitted) "
+												class="help-block">Quantity Length less than 6
+												required</span> <span style="color: red"
+												ng-show="shareForm.shares.$error.pattern && (shareForm.shares.$dirty || submitted) "
+												class="help-block">Quantity must not be less than 1</span> </ng-form></td>
+									</tr>
+								</tbody>
+
+							</table>
+
+							<br>
+
+							<div class="col-md-12">
+								<button type="submit" class="btn btn-info pull-right"
+									ng-disabled="form1.$invalid">Update</button>
+							</div>
+						</div>
+					</div>
+				</form>
+			</div>
+
+
+
+
+
+
+<%-- 
+
+			<div class="row" ng-show="show_4" id="scrolldown2">
+				<form class="form-horizontal" name="form" novalidate>
+					<div class="box box-default col-md-11">
+						<div class="box-header with-border">
+							<h3 class="box-title">Delete Stock</h3>
+							<div class="box-tools pull-right">
+								<a href="" ng-click="closeDelete()"><span
+									class="glyphicon glyphicon-remove"></span></a>
+							</div>
+						</div>
+						<div class="box-body">
+							<table class="table table-bordered table-hover">
+								<thead>
+									<tr>
+										<!-- 											<th>P_ID</th> -->
+										<th>Company Code</th>
+										<th>Company Name</th>
+										<th>Buy Date</th>
+										<th>Stock Price</th>
+										<th>No of Shares</th>
+										<th>#</th>
+									</tr>
+								</thead>
+								<tbody>
+									<tr data-ng-repeat="company in ListOfEditValue">
+										<!-- 										<input type="hidden" id="pid" name="p_id" value={{company.p_id}} />  -->
+										<!-- <td>{{company.p_id}}</td> -->
+										<td>{{company.sc_code}}</td>
+										<td>{{company.sc_name}}</td>
+										<td>{{company.date}}</td>
+										<td>{{company.price}}</td>
+										<td>{{company.no_of_shrs}}</td>
+
+
+										<td><input type="checkbox"
+											ng-checked="selection1.indexOf({{company.p_id}}) > -1"
+											ng-click="toggleSelection1(company.p_id)" /></td>
+
+									</tr>
+								</tbody>
+
+							</table>
+							<br>
+							<div class=" col-md-12">
+								<button type="button" class="btn btn-danger pull-right"
+									ng-click="deletingStock()" ng-disabled="checkList1()">Delete</button>
+							</div>
+						</div>
+					</div>
+				</form>
+			</div> --%>
+		</section>
+		<!-- /.content -->
+	</div>
+	<!-- /.content-wrapper -->
+</body>
+</html>

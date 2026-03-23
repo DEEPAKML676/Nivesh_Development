@@ -1,0 +1,52 @@
+package com.nivesh.service.watchlist;
+
+import java.util.ArrayList;
+import java.util.Date;
+import java.util.List;
+
+import javax.annotation.Resource;
+
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.stereotype.Service;
+
+import com.nivesh.bo.WatchListBO;
+import com.nivesh.dao.wachlist.IWatchListDao;
+import com.nivesh.util.ApplicationConstant;
+
+@Service
+public class WatchListServiceImpl implements IWatchListService{
+
+	@Resource
+	IWatchListDao iWatchListDao;
+
+	@Override
+	public int addWatchList(WatchListBO watchListBO, String userID) {
+		int companyExist=iWatchListDao.find(watchListBO.getCompany_code(),userID);
+		
+		if(companyExist!=0){
+			return 0;
+		}else{
+			watchListBO.setUser_id(userID);
+			watchListBO.setAudit_action(ApplicationConstant.AUDIT_ACTION_INSERT);
+			watchListBO.setStatus(ApplicationConstant.ACTIVE);
+			watchListBO.setAudit_date_time(new Date());
+			
+			iWatchListDao.create(watchListBO);
+			return 1;
+		}
+		
+		
+	}
+
+	@Override
+	public List<WatchListBO> getWatchList(String userID) {
+		List<WatchListBO> watchListBOList = null;
+		watchListBOList = new ArrayList<>();
+		watchListBOList = iWatchListDao.findAll(userID);
+		return watchListBOList;
+	}
+	
+	
+
+	
+}

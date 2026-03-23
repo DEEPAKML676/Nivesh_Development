@@ -1,0 +1,25 @@
+package com.nivesh.dao;
+
+public interface AccessorSqlConstant {
+	
+	public static final String COMPANY_ACCESSOR_SQL = "SELECT niv_activecompanylist.COMPANYNAME,niv_companystockdetails.DATE,"
+			+ "niv_companystockdetails.SC_CODE,niv_companystockdetails.OPEN_PRICE,niv_companystockdetails.HIGH_PRICE,"
+			+ "niv_companystockdetails.LOW_PRICE,niv_companystockdetails.CLOSE_PRICE,"
+			+ "niv_companystockdetails.PREV_CLOSE,"
+			+ "niv_companystockdetails.VOLUME,niv_companystockdetails.NET_TURNOVER "
+			+ "FROM  niv_activecompanylist  "
+			+ "INNER JOIN  "
+			+ "niv_companystockdetails  "
+			+ "ON "
+			+ " niv_activecompanylist.SC_CODE=niv_companystockdetails.SC_CODE"
+			+ " WHERE niv_activecompanylist.COMPANYNAME=? "
+			+ "ORDER BY"
+			+ " niv_companystockdetails.DATE ASC";
+		
+	
+	public static final String PARAMETER_ACCESSOR_DATA="SELECT ID,FIELDNAME,DISPLAYNAME,LOGICALVALUE,PARAMETERORDER,ACTIVE FROM niv_parameter ORDER BY ID ASC";
+
+
+	public static final String SQL_GETDETAILBASECOMPANYNAME = "SELECT SC_CODE,SC_ID,COMPANYNAME, `GROUP`,FACEVALUE, INDUSTRY FROM `niv_activecompanylist` WHERE companyname=?";
+
+}

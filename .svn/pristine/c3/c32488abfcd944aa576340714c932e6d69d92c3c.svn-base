@@ -1,0 +1,34 @@
+package com.nivesh.bo;
+
+public class LiveBSESensexBO {
+	private String companyName;
+	private Float current_Value;
+	private Float chang_points;
+	private Float change_per;
+	public String getCompanyName() {
+		return companyName;
+	}
+	public void setCompanyName(String companyName) {
+		this.companyName = companyName;
+	}
+	public Float getCurrent_Value() {
+		return current_Value;
+	}
+	public void setCurrent_Value(Float current_Value) {
+		this.current_Value = current_Value;
+	}
+	public Float getChang_points() {
+		return chang_points;
+	}
+	public void setChang_points(Float chang_points) {
+		this.chang_points = chang_points;
+	}
+	public Float getChange_per() {
+		return change_per;
+	}
+	public void setChange_per(Float change_per) {
+		this.change_per = change_per;
+	}
+	
+	
+}

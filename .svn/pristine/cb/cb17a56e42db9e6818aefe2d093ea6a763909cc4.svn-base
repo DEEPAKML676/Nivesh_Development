@@ -1,0 +1,12 @@
+package com.nivesh.service.masterdatasetup;
+
+import java.util.List;
+
+import com.nivesh.bo.ParameterAccessorBO;
+import com.nivesh.command.masterdatasetup.ParameterCommand;
+import com.nivesh.command.masterdatasetup.UpdateNewsCommand;
+
+
+public interface IParameterService {
+	public int[] updateParameter(ParameterCommand parameterCommand);
+}

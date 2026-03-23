@@ -1,0 +1,14 @@
+package com.nivesh.dao;
+
+public interface WatchListSqlConstant {
+	
+	public static final String GET_COMPANYCODE = "SELECT `SC_CODE` FROM `niv_activecompanylist` WHERE COMPANYNAME = ? ";
+	
+	public static final String CHECK_COMPANY_EXISTENCE = "SELECT COUNT(1) FROM `niv_watchlist` where `COMPANY_CODE`= ? AND USER_ID= ?";
+
+	public static final String INSERT_WATCHLIST = "INSERT INTO `niv_watchlist`(`COMPANY_CODE`,`COMPANYNAME`,`STATUS`,`AUDIT_ACTION`,`USER_ID`,`AUDIT_DATE_TIME`) "
+			+ "VALUES(:company_code,:company_name,:status,:audit_action,:user_id,:audit_date_time)";
+
+	public static final String FIND_WATCHLIST_BY_USERID = "SELECT `COMPANY_CODE`,`COMPANYNAME`,`BUY_DATE`,`BUY_PRICE`,`NO_OF_SHARES` FROM `niv_watchlist` WHERE "
+			+ "`USERID`=? AND `STATUS`='Y'";
+}

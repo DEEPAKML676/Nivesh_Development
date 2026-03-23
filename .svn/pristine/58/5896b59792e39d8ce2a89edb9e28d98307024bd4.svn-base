@@ -1,0 +1,33 @@
+package com.nivesh.controller.login;
+
+import javax.servlet.http.HttpServletRequest;
+import javax.servlet.http.HttpSession;
+
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.ModelMap;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.servlet.ModelAndView;
+
+@Controller
+@RequestMapping("/logout")
+public class LogoutController {
+
+	public final static String LogoutSign="logout";
+
+	@RequestMapping("/")
+	public ModelAndView logout(HttpServletRequest request,ModelMap map){
+		HttpSession ses = request.getSession(false);
+		if (ses!=null) {
+			if (ses.getAttribute("sessionBO")!=null) {
+				ses.removeAttribute("sessionBO");
+				ses.invalidate();
+			}}
+		System.out.println("Logout");
+		map.addAttribute("msgg", "Logout Successfully....Thank you for using our website..");
+		map.addAttribute("FirstCompny", "BSE SENSEX");
+		return new ModelAndView(LoginController.LOGIN);
+	}
+
+
+	
+}

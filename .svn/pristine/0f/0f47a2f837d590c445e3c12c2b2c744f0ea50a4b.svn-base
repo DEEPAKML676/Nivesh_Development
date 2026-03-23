@@ -1,0 +1,72 @@
+package com.nivesh.util;
+
+import java.util.List;
+
+import javax.servlet.http.HttpServletRequest;
+import javax.servlet.http.HttpSession;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.web.bind.annotation.ControllerAdvice;
+import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.servlet.ModelAndView;
+
+import com.nivesh.bo.LiveBSESensexBO;
+import com.nivesh.controller.login.LoginController;
+import com.nivesh.exception.SigninException;
+import com.nivesh.exception.SignupException;
+import com.nivesh.exception.UserProfileException;
+import com.nivesh.service.company.ICompanyService;
+/**
+ * PREPARED BY:JITENDRA KUMAR
+ * NAME: ALL USER PRFILE EXCEPTION
+ * PURPOSE:HANDLING  EXCEPTION OF LOGIN , SIGN AND USERPROFILE
+ * */
+@ControllerAdvice
+public class GlobalExceptionContollerAdvice {
+	
+	public static final String SUCCESSSIGNUP="successSignup",UNSUCCESSPROFILEUPDATE="unSuccessProfileUpdate";
+	
+	
+	@Autowired
+	ICompanyService icompanyServices;
+	
+	
+	
+/*	@ExceptionHandler(value=Exception.class)
+	public String handleException(Exception e)
+	{
+		return "errorPage";
+	}
+	*/
+	@ExceptionHandler( value= SignupException.class)
+	public ModelAndView signupException(SignupException e)
+	{
+		return new ModelAndView(SUCCESSSIGNUP,"uname",e.getMessage());
+	}
+	
+	@ExceptionHandler(SigninException.class)
+	public ModelAndView signinException(SigninException e,HttpServletRequest request)
+	{
+		HttpSession ses = request.getSession(false);
+		ses.removeAttribute("userName");
+		ses.invalidate();
+		ModelAndView modelMap = new ModelAndView();
+		
+		List<LiveBSESensexBO> liveBSEList = icompanyServices.getTickerData();
+		modelMap.addObject("LiveBSE", liveBSEList);
+		modelMap.addObject("FirstCompny", LoginController.FIRSTGRAPHCOMPANY);
+
+		LiveBSESensexBO liveBSESensexBO = icompanyServices.getLiveData(LoginController.FIRSTGRAPHCOMPANY);
+		modelMap.addObject("CompnyLiveBO", liveBSESensexBO);
+		modelMap.addObject("userUNSuccessResult", e.getMessage());
+		modelMap.addObject(LoginController.LOGIN);
+		return modelMap;
+	}
+	
+	@ExceptionHandler(UserProfileException.class)
+	public ModelAndView userProfileException(UserProfileException exception)
+	{
+		return new ModelAndView(UNSUCCESSPROFILEUPDATE, "unSuccessProfileUpdate", exception.getMessage());
+	}
+
+}

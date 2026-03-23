@@ -1,0 +1,9 @@
+package com.nivesh.exception;
+
+public class PatternException extends BaseException{
+
+	public PatternException(String message) {
+		super(message);
+	}
+
+}

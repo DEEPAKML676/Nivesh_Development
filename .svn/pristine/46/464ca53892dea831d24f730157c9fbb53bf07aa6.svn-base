@@ -1,0 +1,23 @@
+package com.nivesh.dao;
+
+public interface WatchListSqlConstant {
+	
+	public static final String GET_COMPANYCODE = "SELECT `SC_CODE` FROM `niv_activecompanylist` WHERE COMPANYNAME = ? ";
+	
+	public static final String CHECK_COMPANY_EXISTENCE = "SELECT COUNT(1) FROM `niv_watchlist` where `COMPANY_CODE`= ? AND USERID= ?";
+
+	public static final String INSERT_WATCHLIST = "INSERT INTO `niv_watchlist`(`COMPANY_CODE`,`COMPANYNAME`,`STATUS`,`AUDIT_ACTION`,`USERID`,`AUDIT_DATE_TIME`) "
+			+ "VALUES(:company_code,:company_name,:status,:audit_action,:user_id,:audit_date_time)";
+
+	public static final String FIND_WATCHLIST_BY_USERID = "SELECT `COMPANY_CODE` FROM `niv_watchlist` WHERE "
+			+ "`USERID`=? AND `STATUS`='Y'";
+	
+	public static final String EDIT_WATCHLIST_BY_USERID = "SELECT `COMPANY_CODE`,`COMPANYNAME`,`BUY_DATE`,`BUY_PRICE`,`NO_OF_SHARES` FROM `niv_watchlist` WHERE "
+			+ "`COMPANY_CODE`=? AND `USERID`=? AND `STATUS`='Y'";
+	
+	public static final String UPDATE_WATCHLIST_BY_USERID = "UPDATE `niv_watchlist` SET `BUY_DATE` = :buy_date,`BUY_PRICE`= :buy_price,`NO_OF_SHARES` = :no_of_shrs,"
+			+ "`STATUS`= :status,`AUDIT_ACTION` = :audit_action,`AUDIT_DATE_TIME` = :audit_date_time WHERE `COMPANY_CODE`= :company_code AND `USERID` = :user_id";
+
+	public static final String DELETE_WATCHLIST_BY_COMPANY_CODE = "DELETE FROM `niv_watchlist` WHERE `COMPANY_CODE`= ? AND USERID=?";
+	
+}

@@ -1,0 +1,397 @@
+package com.nivesh.dao.masterdatasetup;
+
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.text.DecimalFormat;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+
+import org.springframework.dao.DataAccessException;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.jdbc.core.ResultSetExtractor;
+import org.springframework.jdbc.core.namedparam.MapSqlParameterSource;
+import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
+
+import com.nivesh.bo.ActiveCompanyListBO;
+import com.nivesh.bo.CompanyStockDetailsBO;
+import com.nivesh.bo.DailyPatternReportBO;
+import com.nivesh.bo.GainerLoserBO;
+import com.nivesh.dao.AccessorSqlConstant;
+import com.nivesh.dao.LiveDataSqlConstant;
+import com.nivesh.dao.LoginSqlConstants;
+import com.nivesh.dao.PortfolioSqlConstants;
+import com.nivesh.dao.SuggestionReportSqlConstant;
+import com.nivesh.util.ApplicationConstant;
+
+
+public class CompanyDao implements ICompanyDao {
+	private JdbcTemplate jdbcTemplate;
+	private NamedParameterJdbcTemplate npjt;
+	DecimalFormat dfm = new DecimalFormat("#.00");
+	public CompanyDao(JdbcTemplate jdbcTemplate,NamedParameterJdbcTemplate npjt) {  //here i add NamedParameterJdbcTemplate npjt 1 march
+		super();
+		this.jdbcTemplate = jdbcTemplate;
+		this.npjt = npjt;   //add this on 1march
+	}
+
+	@Override
+	public Set<CompanyStockDetailsBO> getCompanyList(String comapnyName) {
+
+		return jdbcTemplate.query(AccessorSqlConstant.COMPANY_ACCESSOR_SQL,new Object[]{comapnyName},
+				new CompanyAccessorExtractor());
+	}
+
+	private class CompanyAccessorExtractor implements ResultSetExtractor<Set<CompanyStockDetailsBO>> {
+
+		@Override
+		public Set<CompanyStockDetailsBO> extractData(ResultSet rs) throws SQLException, DataAccessException {
+
+			Set<CompanyStockDetailsBO> companyAccessorSet = new LinkedHashSet<CompanyStockDetailsBO>();
+
+			while (rs.next()) {
+				CompanyStockDetailsBO companyBO = new CompanyStockDetailsBO();
+				companyBO.setStockDate(rs.getDate("date"));
+				companyBO.setCompanyCode(rs.getInt("sc_code"));
+				companyBO.setCompanyOpenPrice(rs.getFloat("open_price"));
+				companyBO.setCompanyHighPrice(rs.getFloat("high_price"));
+				companyBO.setCompanyLowPrice(rs.getFloat("low_price"));
+				companyBO.setCompanyClosePrice(rs.getFloat("close_price"));
+				companyBO.setCompanyPrevClosePrice(rs.getFloat("prev_close"));
+				companyBO.setStockVolume(rs.getInt("volume"));
+				companyBO.setCompanyTurnover(rs.getLong("net_turnover"));
+
+				companyAccessorSet.add(companyBO);
+
+			}
+			return companyAccessorSet;
+
+		}
+
+	}
+
+
+
+
+	@Override
+	public List<DailyPatternReportBO> getLatestPatternReport() {
+
+		return jdbcTemplate.query(SuggestionReportSqlConstant.GET_LATEST_PATTERN_DATA, new LatestReportExtractor());
+
+	}
+
+	private class LatestReportExtractor implements ResultSetExtractor<List<DailyPatternReportBO>> {
+
+		@Override
+		public List<DailyPatternReportBO> extractData(ResultSet rs) throws SQLException, DataAccessException {
+			List<DailyPatternReportBO> reportList = null;
+			reportList = new ArrayList<DailyPatternReportBO>();
+			while (rs.next()) {
+				DailyPatternReportBO dailyPatternReportBo = new DailyPatternReportBO();
+				dailyPatternReportBo.setCompanyName(rs.getString("COMPANYNAME"));
+				dailyPatternReportBo.setPattern_Name(rs.getString("PATTERN_NAME"));
+				dailyPatternReportBo.setSuggestion(rs.getString("SUGGESTION"));
+				dailyPatternReportBo.setForming_Date(rs.getString("FORMING_DATE"));
+				//reportBO.setStatus(rs.getString("STATUS"));
+				reportList.add(dailyPatternReportBo);
+
+			}
+			return reportList;
+		}
+	}
+
+
+
+
+
+
+
+
+	@Override
+	public List<ActiveCompanyListBO> getCompanyData(String companyname) {
+
+
+		MapSqlParameterSource mapSqlParameterSource=new MapSqlParameterSource();
+		mapSqlParameterSource.addValue("COMPANYNAME",companyname.toUpperCase()+"%");
+		return npjt.query(PortfolioSqlConstants.SQL_GETCOMPANYNAME,mapSqlParameterSource ,new CompanyNameExtractor());
+
+	}
+	private class CompanyNameExtractor implements ResultSetExtractor<List<ActiveCompanyListBO>>{
+
+		@Override
+		public List<ActiveCompanyListBO> extractData(ResultSet rs) throws SQLException, DataAccessException {
+
+			List<ActiveCompanyListBO> getCompanyList=new ArrayList<ActiveCompanyListBO>();
+			while(rs.next()){
+				ActiveCompanyListBO activeCompanyListBO=new ActiveCompanyListBO();
+
+
+				activeCompanyListBO.setCompanyCode(rs.getInt("SC_CODE"));
+				activeCompanyListBO.setCompanyId(rs.getString("SC_ID"));
+				activeCompanyListBO.setCompanyName(rs.getString("SC_NAME"));
+				activeCompanyListBO.setCompanyGroup(rs.getString("GROUP"));
+				activeCompanyListBO.setCompanyFaceValue(rs.getFloat("FACEVALUE"));
+				activeCompanyListBO.setCompanyIndustry(rs.getString("INDUSTRY"));
+
+				getCompanyList.add(activeCompanyListBO);
+			}
+			return getCompanyList;
+		}
+
+	}
+
+
+	@Override
+	public List<ActiveCompanyListBO> getCompanyNameList(String companyName) {
+		String companyName1 = companyName+"%";
+		return jdbcTemplate.query(LoginSqlConstants.SQL_COMPNAME, new Object[] { companyName1,companyName1,companyName1 },
+				new CompanyNameResultSetExtractor());
+
+	}
+
+	private class CompanyNameResultSetExtractor implements ResultSetExtractor<List<ActiveCompanyListBO>> {
+
+		@Override
+		public List<ActiveCompanyListBO> extractData(ResultSet rs) throws SQLException, DataAccessException {
+
+			List<ActiveCompanyListBO> getCompanyList = new ArrayList<ActiveCompanyListBO>();
+			while (rs.next()) {
+				ActiveCompanyListBO companyBO = new ActiveCompanyListBO();
+				companyBO.setCompanyName(rs.getString("SC_NAME"));
+				companyBO.setCompanyId(rs.getString("SC_ID"));
+				companyBO.setCompanyCode(rs.getInt("SC_CODE"));
+				getCompanyList.add(companyBO);
+
+			}
+			return getCompanyList;
+		}
+
+	}
+
+	@Override
+	public List<ActiveCompanyListBO> getCompanyList() {
+
+		return jdbcTemplate.query(LoginSqlConstants.SQL_COMPANYNAME_FOR_TESTING,new CompanyExtractor());
+
+	}
+
+	private class CompanyExtractor implements ResultSetExtractor<List<ActiveCompanyListBO>> {
+
+		@Override
+		public List<ActiveCompanyListBO> extractData(ResultSet rs) throws SQLException, DataAccessException {
+
+			List<ActiveCompanyListBO> getCompanyList = new ArrayList<ActiveCompanyListBO>();
+			while (rs.next()) {
+				ActiveCompanyListBO companyBO = new ActiveCompanyListBO();
+				companyBO.setCompanyName(rs.getString("SC_NAME"));
+				getCompanyList.add(companyBO);
+
+			}
+			return getCompanyList;
+		}
+
+	}
+
+	@Override
+	public void update() {
+		// TODO Auto-generated method stub
+
+	}
+
+	@Override
+	public List find() {
+		// TODO Auto-generated method stub
+		return null;
+	}
+
+	@Override
+	public int delete(String pk) {
+		// TODO Auto-generated method stub
+		return 0;
+	}
+
+	@Override
+	public int create(Object object) {
+		// TODO Auto-generated method stub
+		return 0;
+	}
+
+	@Override
+	public void delete() {
+		// TODO Auto-generated method stub
+
+	}
+
+	@Override
+	public CompanyStockDetailsBO getLiveDataDAO(String companyName) {
+		return jdbcTemplate.query(LiveDataSqlConstant.SQL_GETLIVE_DATAFEEDS, new Object[] { companyName },
+				new LiveDataResultSetExtractor());
+
+	}
+
+	private class LiveDataResultSetExtractor implements ResultSetExtractor<CompanyStockDetailsBO> {
+
+		@Override
+		public CompanyStockDetailsBO extractData(ResultSet rs) throws SQLException, DataAccessException {
+
+			CompanyStockDetailsBO companyStockDetailsBO = new CompanyStockDetailsBO();
+			while (rs.next()) {
+				companyStockDetailsBO.setCompanyOpenPrice(rs.getFloat("OPEN_PRICE"));
+				companyStockDetailsBO.setCompanyPrevClosePrice(rs.getFloat("PREV_CLOSE_PRICE"));
+				companyStockDetailsBO.setCompanyClosePrice(rs.getFloat("CLOSE_PRICE"));
+				companyStockDetailsBO.setCompanyHighPrice(rs.getFloat("HIGH_PRICE"));
+				companyStockDetailsBO.setCompanyLowPrice(rs.getFloat("LOW_PRICE"));
+				companyStockDetailsBO.setStockVolume(rs.getInt("VOLUME"));
+				companyStockDetailsBO.setCompanyTurnover(rs.getLong("VALUE"));
+				companyStockDetailsBO.setStockDate(rs.getTimestamp("AUDITDATETIME"));
+			}
+			return companyStockDetailsBO;
+		}
+
+	}
+
+
+
+	@Override
+	public List<String> getCompnyListsForTicker() {
+		return jdbcTemplate.query(LiveDataSqlConstant.SQL_GETCOMPANYFOR_TICKER,
+				new GetCompniesListResultSetExtractor());
+
+	}
+
+	private class GetCompniesListResultSetExtractor implements ResultSetExtractor<List<String>> {
+
+		@Override
+		public  List<String> extractData(ResultSet rs) throws SQLException, DataAccessException {
+
+			List<String> list = new ArrayList<>();
+			while (rs.next()) {
+				list.add(rs.getString("COMPANYNAME"));	
+			}
+			return list;
+		}
+
+	}
+
+
+
+	@Override
+	public Map<String, Object> getCompanySuggestion(String companyName) {
+		companyName = companyName+"%";
+		return jdbcTemplate.query(SuggestionReportSqlConstant.GET_PATTERN_SUGGESTION,
+				new Object[] {companyName,companyName}, new GetCompanySuggestionResultSetExtractor());
+	}
+
+	private class GetCompanySuggestionResultSetExtractor implements ResultSetExtractor<Map<String,Object>> {
+
+		@Override
+		public Map<String, Object> extractData(ResultSet rs) throws SQLException, DataAccessException {
+			Map<String,Object> companySuggestionMap=null;
+			companySuggestionMap= new LinkedHashMap<String,Object>();
+			while(rs.next()){
+				companySuggestionMap.put("Company-Name", rs.getString("COMPANYNAME"));
+				companySuggestionMap.put("Pattern-Name", rs.getString("PATTERN_NAME"));
+				companySuggestionMap.put("Algorithmic Suggestion", rs.getString("SUGGESTION"));
+				companySuggestionMap.put("Detected On", rs.getString("FORMING_DATE"));
+				companySuggestionMap.put("Caution", rs.getString("STATUS"));
+			}
+			return companySuggestionMap;
+		}
+
+	}
+
+
+
+	@Override
+	public List<DailyPatternReportBO> getHilightesCompanyDataReport(int numberofCompany) {
+		return jdbcTemplate.query(SuggestionReportSqlConstant.GET_HILIGHTES_COMPANY_DATA_REPORT,new Object[]{numberofCompany}, new HilightesCompanyDataReport());
+
+	}
+
+	private class HilightesCompanyDataReport implements ResultSetExtractor<List<DailyPatternReportBO>> {
+
+		@Override
+		public List<DailyPatternReportBO> extractData(ResultSet rs) throws SQLException, DataAccessException {
+			List<DailyPatternReportBO> reportList = null;
+			reportList = new ArrayList<DailyPatternReportBO>();
+			while (rs.next()) {
+				DailyPatternReportBO dailyPatternReportBo = new DailyPatternReportBO();
+				dailyPatternReportBo.setCompanyName(rs.getString("COMPANYNAME"));
+				dailyPatternReportBo.setPattern_Name(rs.getString("PATTERN_NAME"));
+				dailyPatternReportBo.setSuggestion(rs.getString("SUGGESTION"));
+				dailyPatternReportBo.setForming_Date(rs.getString("FORMING_DATE"));
+				dailyPatternReportBo.setAudit_date_time(rs.getTimestamp("AUDIT_DATE_TIME"));
+				//reportBO.setStatus(rs.getString("STATUS"));
+				reportList.add(dailyPatternReportBo);
+
+			}
+			return reportList;
+		}
+	}
+
+
+
+
+	@Override
+	public List<GainerLoserBO> getGainerLoser() {
+
+			return jdbcTemplate.query(LiveDataSqlConstant.SQL_GETGAINER_LOSER_INTRADAY,new GainerLoserExtractor());
+
+
+	}
+
+	private class GainerLoserExtractor implements ResultSetExtractor<List<GainerLoserBO>>{
+
+		@Override
+		public List<GainerLoserBO> extractData(ResultSet rs) throws SQLException, DataAccessException {
+			List<GainerLoserBO> gainerLoserList= null;
+			gainerLoserList=new ArrayList<>();
+			while(rs.next()){
+				GainerLoserBO gainerLoserBO=new GainerLoserBO();
+				gainerLoserBO.setCompanyName(rs.getString("COMPANYNAME"));
+				gainerLoserBO.setClosePrice(rs.getFloat("CLOSE_PRICE"));
+				gainerLoserBO.setChange_in_point(Float.parseFloat(dfm.format((rs.getFloat("CHANGE_IN_POINT")))));
+				gainerLoserBO.setPercentageVariation(Float.parseFloat(dfm.format((rs.getFloat("PERCENTAGE")))));
+				gainerLoserBO.setAudit_date_time(rs.getTimestamp("AUDITDATETIME"));
+				gainerLoserList.add(gainerLoserBO);
+			}
+			return gainerLoserList;
+		}
+	}
+
+	public String column_Name; 
+	@Override
+	public List<GainerLoserBO> getGainerOrLoserValue(String duration, String orderBy, int start_price, int end_price,
+			int limit) {
+		column_Name=duration;
+		StringBuilder query=new StringBuilder(LiveDataSqlConstant.SQL_GETGAINER_LOSER_ALL);
+
+		String dynemicChange = "close_price BETWEEN "+start_price+" AND "+end_price+" ORDER BY "+duration+" "+orderBy+" LIMIT "+limit+"";
+		query.append(dynemicChange);
+
+		return jdbcTemplate.query(query.toString(),new GainerLoserDisplayExtractor());
+
+		//return jdbcTemplate.query("SELECT SC_NAME,CLOSE_PRICE,"+duration+" FROM `niv_gainloss` WHERE close_price BETWEEN ? AND ? ORDER BY "+duration+" "+orderBy+" LIMIT ?",new Object[]{start_price,end_price,limit },new GainerLoserDisplayExtractor());
+	}
+
+	private class GainerLoserDisplayExtractor implements ResultSetExtractor<List<GainerLoserBO>>{
+
+		@Override
+		public List<GainerLoserBO> extractData(ResultSet rs) throws SQLException, DataAccessException {
+			List<GainerLoserBO> gainerLoserList= null;
+			gainerLoserList=new ArrayList<>();
+			while(rs.next()){
+				GainerLoserBO gainerLoserBO=new GainerLoserBO();
+				gainerLoserBO.setCompanyName(rs.getString("SC_NAME"));
+				gainerLoserBO.setClosePrice(rs.getFloat("CLOSE_PRICE"));
+				gainerLoserBO.setPercentageVariation(rs.getFloat(column_Name));
+				gainerLoserList.add(gainerLoserBO);
+			}
+			return gainerLoserList;
+		}
+	}
+}
+

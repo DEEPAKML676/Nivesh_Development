@@ -1,0 +1,91 @@
+package com.nivesh.controller.portfolio;
+
+import java.text.ParseException;
+import java.util.List;
+
+import javax.inject.Inject;
+import javax.servlet.http.HttpServletRequest;
+import javax.servlet.http.HttpSession;
+import javax.validation.Valid;
+
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.ModelMap;
+import org.springframework.validation.BindingResult;
+import org.springframework.web.bind.annotation.ModelAttribute;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestMethod;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.ResponseBody;
+
+import com.nivesh.bo.ActiveCompanyListBO;
+import com.nivesh.bo.BuyStockBO;
+import com.nivesh.bo.UserSessionBO;
+import com.nivesh.command.portfolio.Portfolicommand;
+import com.nivesh.service.portfolio.IPortfoliodataService;
+
+@Controller
+@RequestMapping("/companydata")
+public class PurchaseInsertController {
+
+	public static final String BUYSTOCK="CompanySearch",PORTFOLIODEMOHOME="portfoliodemohome",PORTFOLIODEMO="portfoliodemo" ;
+
+	@Inject
+	IPortfoliodataService iPortfoliodataService;
+
+	public void setiPortfoliodataService(IPortfoliodataService iPortfoliodataService) {
+		this.iPortfoliodataService = iPortfoliodataService;
+	}
+
+	@RequestMapping(value = "/companydatasearch", method = RequestMethod.GET)
+	public String inserthome(HttpServletRequest request) {
+		return BUYSTOCK;
+	}
+
+
+	@RequestMapping(value = "/portfoliodemo", method = RequestMethod.GET)
+	public String portfolioDemo(HttpServletRequest request) {
+		return PORTFOLIODEMO;
+	}
+
+	/**
+	 * PREPARED BY :SANDEEP KUMAR
+	 * NAME        :GET COMPANY NAME
+	 * PURPOSE     :TO GET COMPANY LIST AFTER SEARCHING WITH SOME INITIAL CHARACTER
+	 * */
+	@RequestMapping(value = "/data", method = RequestMethod.POST)
+	public @ResponseBody List<ActiveCompanyListBO> getCompanyName(@RequestParam String companyName) {
+		List<ActiveCompanyListBO> companyNameList = null;
+
+		companyNameList=iPortfoliodataService.getCompanyList(companyName);
+		return companyNameList;
+
+	}
+
+	/**
+	 * PREPARED BY :SANDEEP KUMAR
+	 * NAME        :ADD THE STOCK FOR BUY AND THEN GET CALCULATED DATA 
+	 * PURPOSE     :TO GET LIST OF BUYSTOCK WITH CALULATED DATA
+	 * */
+
+
+	@RequestMapping(value = "/addstock", method = RequestMethod.POST)
+	public  String getStock(@Valid @ModelAttribute Portfolicommand portfolicommand,BindingResult bindingResult,HttpServletRequest request, ModelMap map) throws ParseException {
+		HttpSession ses = request.getSession(false);
+		if(bindingResult.hasErrors())  //this i add 29 jan
+		{  
+			return BUYSTOCK;
+		}
+		else{	
+			List<BuyStockBO> portfoliobos = null;
+			UserSessionBO usSessionBO =  (UserSessionBO) ses.getAttribute("sessionBO");
+			String userName = usSessionBO.getUserName();
+			portfoliobos = iPortfoliodataService.insert(portfolicommand,userName);
+			map.addAttribute("sell_data",portfoliobos);   //this 22 jan
+			return SellController.SELL; //this 22 jan
+		}//else
+
+	}
+
+
+
+}

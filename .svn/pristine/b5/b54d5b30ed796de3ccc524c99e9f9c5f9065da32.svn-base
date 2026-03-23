@@ -1,0 +1,115 @@
+package com.nivesh.service.login;
+
+import java.util.Date;
+import java.util.List;
+
+import javax.annotation.Resource;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+import org.springframework.web.servlet.ModelAndView;
+
+import com.nivesh.bo.NewsBO;
+import com.nivesh.bo.UserLogBO;
+import com.nivesh.bo.UserSessionBO;
+import com.nivesh.command.login.LoginCommand;
+import com.nivesh.dao.login.IDBLoginDao;
+import com.nivesh.util.ApplicationConstant;
+import com.nivesh.util.DateHelper;
+import com.nivesh.util.IEncryptDecryptServices;
+
+@Service
+public class LoginServiceImpl implements ILoginService{
+
+	@Resource(name="dbLoginDaoImpl")
+	private IDBLoginDao idbLoginDao;
+
+	@Autowired
+	IEncryptDecryptServices iEncryptDecryptServices;
+	/**
+	 * NAME :SIGNIN VALIDATION PERPOSE :USERNAME & PASSWORD VERIFICATION
+	 */
+	@Override
+	public List<UserLogBO> checkUserName_pswd(LoginCommand loginCommand) {
+		UserLogBO userLogBO = null;
+		userLogBO = new UserLogBO();
+		userLogBO.setUname(loginCommand.getUserName());
+
+
+		userLogBO.setPassword(loginCommand.getPassword());
+		
+		
+		/*try {
+			userLogBO.setPassword(iEncryptDecryptServices.encrypt(loginCommand.getPassword()));
+			System.out.println(userLogBO.getPassword());
+		} catch (Exception e) {
+			System.out.println("Encryption Exception:---"+e);
+		}*/
+
+
+
+		List<UserLogBO> list = idbLoginDao.isUName_Pswd_Authenticate(userLogBO);
+
+		if (list!=null) {
+			if (!list.get(0).getUname().equals(ApplicationConstant.ADMIN_USERNAME)) {
+
+				long days = 0;
+				String duration = list.get(0).getDuration();
+				String durationLable = duration.substring(2);
+				int durationTime= Integer.parseInt(duration.substring(0, 1));
+
+				if (durationLable.equals("Days")) {
+					days = durationTime;
+				}else if (durationLable.equals("Week")) {
+					days = 7*durationTime;
+				}else if (durationLable.equals("Month")) {
+					days = 30*durationTime;
+				}
+
+
+				Date  reg_date = list.get(0).getReg_date();
+				long diff = Math.abs(reg_date.getTime() - DateHelper.todaysDateTimeInDBFormat().getTime());
+				long diffDays = diff / (24 * 60 * 60 * 1000);
+				long remain_days = days-diffDays;
+
+				list.get(0).setDuration(""+remain_days);
+				return list;
+			}
+			return list;
+		}
+		return null;
+
+		}
+
+
+		public void setIdbLoginDao(IDBLoginDao idbLoginDao) {
+			this.idbLoginDao = idbLoginDao;
+		}
+
+
+
+
+
+		@Override
+		public String getNewsData() {
+
+			List<NewsBO> newsList;
+			StringBuffer buffer=null;
+			newsList= idbLoginDao.getNews();
+			buffer=new StringBuffer();
+			boolean flag=true;
+			for (NewsBO newsBO : newsList) {
+				if(flag){
+					buffer.append(newsBO.getSubject());
+					flag=false;
+					continue;
+				}	
+
+				buffer.append(" | ").append(newsBO.getSubject());
+
+			}
+			return buffer.toString();
+
+		}
+
+	}

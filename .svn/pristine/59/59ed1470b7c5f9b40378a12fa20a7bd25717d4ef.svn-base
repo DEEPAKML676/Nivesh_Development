@@ -1,0 +1,40 @@
+package com.nivesh.bo;
+
+import java.sql.Date;
+
+public class AccuracyBO {
+	
+	
+	public String patternNAme;
+	public String weeks;
+	public String accuracy;
+	public Date accdate;
+	public Date getAccdate() {
+		return accdate;
+	}
+	public void setAccdate(Date accdate) {
+		this.accdate = accdate;
+	}
+	public String getPatternNAme() {
+		return patternNAme;
+	}
+	public void setPatternNAme(String patternNAme) {
+		this.patternNAme = patternNAme;
+	}
+	public String getWeeks() {
+		return weeks;
+	}
+	public void setWeeks(String weeks) {
+		this.weeks = weeks;
+	}
+	public String getAccuracy() {
+		return accuracy;
+	}
+	public void setAccuracy(String accuracy) {
+		this.accuracy = accuracy;
+	}
+	
+	
+	
+
+}

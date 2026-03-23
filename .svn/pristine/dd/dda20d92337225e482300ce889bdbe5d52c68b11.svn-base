@@ -1,0 +1,95 @@
+package com.nivesh.service.watchlist;
+
+import java.text.ParseException;
+import java.util.ArrayList;
+import java.util.Date;
+import java.util.List;
+
+import javax.annotation.Resource;
+
+import org.springframework.stereotype.Service;
+
+import com.nivesh.bo.WatchListBO;
+import com.nivesh.command.watchlist.WatchlistCommand;
+import com.nivesh.dao.wachlist.IWatchListDao;
+import com.nivesh.util.ApplicationConstant;
+import com.nivesh.util.DateHelper;
+
+@Service
+public class WatchListServiceImpl implements IWatchListService {
+
+	@Resource
+	IWatchListDao iWatchListDao;
+
+	@Override
+	public int addToWatchList(WatchListBO watchListBO, String userID) {
+		int companyExist = iWatchListDao.find(watchListBO.getCompany_code(), userID);
+
+		if (companyExist != 0) {
+			return 0;
+		} else {
+			watchListBO.setBuy_date(new Date());
+			watchListBO.setAudit_action(ApplicationConstant.AUDIT_ACTION_INSERT);
+			watchListBO.setStatus(ApplicationConstant.ACTIVE);
+			watchListBO.setAudit_date_time(new Date());
+			watchListBO.setUser_id(userID);
+			iWatchListDao.create(watchListBO);
+			return 1;
+		}
+
+	}
+
+	@Override
+	public List<WatchListBO> getWatchList(String userID) {
+		List<WatchListBO> watchListBOList = null;
+		watchListBOList = new ArrayList<>();
+
+		List<WatchListBO> compaieslist = null;
+		compaieslist = new ArrayList<>();
+
+		compaieslist = iWatchListDao.findAll(userID);
+
+		List<WatchListBO> procedureWatchListBO = null;
+
+		for (int i = 0; i < compaieslist.size(); i++) {
+			// from here i have to call a method in dao with company code and
+			// userID as argument
+			procedureWatchListBO = iWatchListDao.getWatchListByUserId(userID, compaieslist.get(i).getCompany_code());
+
+			watchListBOList.addAll(procedureWatchListBO);
+
+		}
+		return watchListBOList;
+	}
+
+	@Override
+	public List<WatchListBO> getWatchList(int companycode, String userId) {
+		List<WatchListBO> watchList = null;
+		watchList = iWatchListDao.findAll(companycode, userId);
+		return watchList;
+	}
+
+	@Override
+	public int updateWatchList(WatchlistCommand watchlistCommand, String userId) throws ParseException {
+		WatchListBO watchListBO = null;
+		watchListBO = new WatchListBO();
+		watchListBO.setCompany_code(watchlistCommand.getCompanyCode());
+		watchListBO.setCompany_name(watchlistCommand.getCompanyName());
+		watchListBO.setBuy_date(DateHelper.convertStringToDate(watchlistCommand.getBuyDate()));
+		watchListBO.setBuy_price(Float.parseFloat(watchlistCommand.getBuyRate()));
+		watchListBO.setNo_of_shrs(Integer.parseInt(watchlistCommand.getShares()));
+		watchListBO.setStatus(ApplicationConstant.ACTIVE);
+		watchListBO.setAudit_action(ApplicationConstant.AUDIT_ACTION_UPDATE);
+		watchListBO.setAudit_date_time(new Date());
+		watchListBO.setUser_id(userId);
+		int DBresult = iWatchListDao.update(watchListBO);
+		return DBresult;
+	}
+
+	@Override
+	public int deleteWatchList(int companyCode, String userId) {
+
+		return iWatchListDao.delete(companyCode, userId);
+	}
+
+}

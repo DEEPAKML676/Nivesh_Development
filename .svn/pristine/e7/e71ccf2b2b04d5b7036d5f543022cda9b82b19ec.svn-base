@@ -1,0 +1,91 @@
+<%@ page language="java" contentType="text/html; charset=ISO-8859-1"
+    pageEncoding="ISO-8859-1"%>
+<!DOCTYPE html PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN" "http://www.w3.org/TR/html4/loose.dtd">
+<html ng-app="myApp">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=ISO-8859-1">
+<title>Insert title here</title>
+</head>
+<body> 
+<!-- Content Wrapper. Contains page content -->
+	<div class="wrapper">
+		<!-- Content Header (Page header) -->
+		<div class="page-header"
+			style="margin-top: -5px; margin-left: 20px; margin-bottom: -10px">
+			<h3>Payment</h3>
+		</div>
+		<!-- Main content -->
+		<section class="content" >
+		<div class="box box-default col-md-6">
+			<div class="box-body">
+
+<div class="container">
+  <div class="row">
+  	<div class="col-md-4">
+   <h4 style="color:red">${status}</h4>
+          <form  action="${pageContext.request.contextPath}/payment" class="form-horizontal"  method="POST">
+          <fieldset>
+            <div id="legend">
+              <legend class="" style="color: green">User Payment Request Details </legend>
+            </div>
+            <div class="control-group">
+              <label class="control-label" for="username">Username: </label>
+              <div class="controls">
+                <input type="text" id="username" name="buyer_name"   value="${UserDate.userName}" readonly="readonly" class="form-control input-lg">
+                </div>
+            </div>
+            
+            <div class="control-group">
+<!--               <label class="control-label" for="lastname"></label> -->
+              <div class="controls">
+                <input type="hidden" id="lastname" name="lastName"  value="${UserDate.lastName}" readonly="readonly" class="form-control input-lg">
+                </div>
+            </div>
+            <div class="control-group">
+<!--               <label class="control-label" for="addressline"></label> -->
+              <div class="controls">
+                <input type="hidden" id="addressline" name="addressline"  value="${UserDate.addressLine}" readonly="readonly" class="form-control input-lg">
+                </div>
+            </div>
+            <div class="control-group">
+              <label class="control-label" for="email">E-mail:</label>
+              <div class="controls">
+                <input type="email" id="email" name="email"   value="${UserDate.email}"  class="form-control input-lg" readonly="readonly">            
+            </div>
+            </div>         
+            <div class="control-group">
+              <label class="control-label" for="amount">Amount:</label>
+              <div class="controls">
+                <input type="text"  id="amount" name="amount"   value="${price}" placeholder="" class="form-control input-lg" readonly="readonly">
+                          </div>
+            </div>
+		    <div class="control-group">
+              <label class="control-label" for="phone">Phone:</label>
+              <div class="controls">
+                <input type="text" id="phone" name="phone"   value="${UserDate.mobile}"class="form-control input-lg" readonly="readonly">
+                          </div>
+            </div>
+		    <div class="control-group">
+              <label class="control-label" for="purpose">Purpose:</label>
+              <div class="controls">
+                <input type="text" id="purpose" name="purpose"   value="Deposite" class="form-control input-lg" readonly="readonly">
+                          </div>
+            </div>
+                               
+            <div class="control-group">
+              <!-- Button -->
+               <label class="control-label" ></label>
+              <div class="controls " align="center">
+                <button class="btn btn-success" >Make Payment</button>
+              </div>
+            </div>
+          </fieldset>
+        </form>
+    
+    </div> 
+  </div>
+</div>
+				</div>
+				</div></section></div>
+</body>
+</html>

@@ -1,0 +1,15 @@
+package com.nivesh.service.watchlist;
+
+import java.util.List;
+
+import com.nivesh.bo.WatchListBO;
+
+public interface IWatchListService {
+
+	public int addWatchList(WatchListBO watchListBO, String userName);
+
+	public List<WatchListBO> getWatchList(String userName);
+
+	
+
+}

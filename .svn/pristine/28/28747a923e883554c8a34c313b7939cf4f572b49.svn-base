@@ -1,0 +1,117 @@
+package com.nivesh.controller.portfolio;
+
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.TreeMap;
+
+import javax.inject.Inject;
+import javax.servlet.http.HttpServletRequest;
+import javax.servlet.http.HttpSession;
+
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.ModelMap;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestMethod;
+import org.springframework.web.bind.annotation.RequestParam;
+
+import com.nivesh.bo.BuyStockBO;
+import com.nivesh.bo.LiveBSESensexBO;
+import com.nivesh.bo.UserSessionBO;
+import com.nivesh.service.company.ICompanyService;
+import com.nivesh.service.portfolio.IPortfoliodataService;
+
+@Controller
+@RequestMapping("/companydatas")
+public class PortfolioHomeController {
+
+	public static final String PORTFOLIOHOME="portfolioHome", SELLINGLIST="SellingShare";
+
+	/*@Inject
+	ICompanyDataService iDataService;
+    public void setiDataService(ICompanyDataService iDataService) {
+		this.iDataService = iDataService;
+	}
+	 */
+	@Inject
+	ICompanyService iCompanyService;
+
+	public void setiCompanyService(ICompanyService iCompanyService) {
+		this.iCompanyService = iCompanyService;
+	}
+
+	
+	@Inject
+	IPortfoliodataService iPortfoliodataService;
+
+	public void setiPortfoliodataService(IPortfoliodataService iPortfoliodataService) {
+		this.iPortfoliodataService = iPortfoliodataService;
+	}
+
+
+	/**
+	 * PREPARED BY :SANDEEP KUMAR
+	 * NAME        :GET  DATA FOR SELL
+	 * PURPOSE     :TO RETURN JSP PAGE WHICH DISPLAY ALL COMPANY RECORD  FOR SELL
+	 * */
+	@RequestMapping(value = "/portfoliohome", method = RequestMethod.GET)
+	public  String sellhome(HttpServletRequest request, ModelMap map) {
+		HttpSession ses = request.getSession(false);
+		List<BuyStockBO> portfoliobos;
+        List<String> bseSensexBOs=new ArrayList<>();
+        TreeMap<String,Float> topgain_loss=new TreeMap<>();
+        float networth=0;
+		UserSessionBO usSessionBO =  (UserSessionBO) ses.getAttribute("sessionBO");
+		String userName = usSessionBO.getUserName();
+		portfoliobos=iPortfoliodataService.getSellDetails(userName);
+		 //here from 29-apr-2016
+		for(int i=0;i<portfoliobos.size();i++)
+		{  
+		  bseSensexBOs.add(portfoliobos.get(i).getSc_name());
+		   topgain_loss.put(portfoliobos.get(i).getSc_name(),portfoliobos.get(i).getAppreciation());
+		   networth=networth+portfoliobos.get(i).getBuy_value();
+		
+		}
+		
+		   map.addAttribute("top_gainer_company",topgain_loss.lastKey());
+		   map.addAttribute("top_gainer_company_value",topgain_loss.get(topgain_loss.lastKey()));
+		   
+		   map.addAttribute("top_losser_company",topgain_loss.firstKey());
+		   map.addAttribute("top_losser_company_value",topgain_loss.get(topgain_loss.firstKey()));
+		   
+		   
+		List<LiveBSESensexBO> livedataPortfolioComp=null;
+		livedataPortfolioComp=iCompanyService.getDataForBanners(bseSensexBOs);
+		map.addAttribute("live_data",livedataPortfolioComp);
+		map.addAttribute("networth",networth);
+		
+		
+		
+		map.addAttribute("sell_data",portfoliobos);
+		return PORTFOLIOHOME;
+	}
+	/**
+	 * PREPARED BY :SANDEEP KUMAR
+	 * NAME        :GET PARTICULAR COMPANY FOR SELL AFTER CLICKING ON SELL BUTTON
+	 * PURPOSE     :TO RETURN THE JSP PAGE CONTAIN PARTICULAR COMPANY FOR SELL AFTER CLICKING ON SELL BUTTON
+	 * */
+
+	@RequestMapping(value = "/selling", method = RequestMethod.POST)
+	public  String getSellByNames(@RequestParam(value = "companyName",required=true) String companyName,HttpServletRequest request,ModelMap map) {
+		HttpSession ses = request.getSession(false);
+
+		UserSessionBO usSessionBO =  (UserSessionBO) ses.getAttribute("sessionBO");
+		String userName = usSessionBO.getUserName();
+		List<BuyStockBO> sellList=iPortfoliodataService.getSellList(companyName,userName);
+		map.addAttribute("sellinglist",sellList);
+		return SELLINGLIST;
+	}   
+
+
+
+
+
+}

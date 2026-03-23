@@ -1,0 +1,145 @@
+package com.nivesh.controller.portfolio;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.TreeMap;
+
+import javax.inject.Inject;
+import javax.servlet.http.HttpServletRequest;
+import javax.servlet.http.HttpSession;
+
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.ModelMap;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestMethod;
+import org.springframework.web.bind.annotation.RequestParam;
+
+import com.nivesh.bo.BuyStockBO;
+import com.nivesh.bo.LiveBSESensexBO;
+import com.nivesh.bo.UserSessionBO;
+import com.nivesh.service.company.ICompanyService;
+import com.nivesh.service.portfolio.IPortfoliodataService;
+
+@Controller
+@RequestMapping("/companydatas")
+public class PortfolioHomeController {
+
+	public static final String PORTFOLIOHOME="portfolioHome", SELLINGLIST="SellingShare";
+
+	/*@Inject
+	ICompanyDataService iDataService;
+    public void setiDataService(ICompanyDataService iDataService) {
+		this.iDataService = iDataService;
+	}
+	 */
+	@Inject
+	ICompanyService iCompanyService;
+
+	public void setiCompanyService(ICompanyService iCompanyService) {
+		this.iCompanyService = iCompanyService;
+	}
+
+
+	@Inject
+	IPortfoliodataService iPortfoliodataService;
+
+	public void setiPortfoliodataService(IPortfoliodataService iPortfoliodataService) {
+		this.iPortfoliodataService = iPortfoliodataService;
+	}
+
+
+	/**
+	 * PREPARED BY :SANDEEP KUMAR
+	 * NAME        :GET  DATA FOR SELL
+	 * PURPOSE     :TO RETURN JSP PAGE WHICH DISPLAY ALL COMPANY RECORD  FOR SELL
+	 * */
+	@RequestMapping(value = "/portfoliohome", method = RequestMethod.GET)
+	public  String sellhome(HttpServletRequest request, ModelMap map) {
+		HttpSession ses = request.getSession(false);
+		List<BuyStockBO> portfoliobos;
+		TreeMap<Float,String> topgain_loss=new TreeMap<>();
+		float networth=0;
+		UserSessionBO usSessionBO =  (UserSessionBO) ses.getAttribute("sessionBO");
+		String userName = usSessionBO.getUserName();
+		portfoliobos=iPortfoliodataService.getSellDetails(userName);
+		List<LiveBSESensexBO> livedataPortfolioComp=null;
+		List<String> bseSensexBOs=new ArrayList<>();
+		//here from 29-apr-2016
+		for(int i=0;i<portfoliobos.size();i++)
+		{  
+			topgain_loss.put(portfoliobos.get(i).getAppreciation(),portfoliobos.get(i).getSc_name());
+			networth=networth+portfoliobos.get(i).getBuy_value();
+
+		}
+
+		if (topgain_loss.isEmpty()) {
+
+			map.addAttribute("top_gainer_company","No Gainers");
+			map.addAttribute("top_losser_company","No Loser");
+		} else {
+
+			if (topgain_loss.lastKey() > 0) {
+				map.addAttribute("top_gainer_company",topgain_loss.get(topgain_loss.lastKey()));
+			
+
+				bseSensexBOs.add(topgain_loss.get(topgain_loss.lastKey()));
+				livedataPortfolioComp=iCompanyService.getDataForBanners(bseSensexBOs);
+				map.addAttribute("top_gainer_company_value",livedataPortfolioComp.get(0).getCurrent_Value());
+				map.addAttribute("top_gainer_company_variation",livedataPortfolioComp.get(0).getChang_points());
+				map.addAttribute("top_gainer_company_per",livedataPortfolioComp.get(0).getChange_per());
+
+			}else{
+				map.addAttribute("top_gainer_company","No Gainer");
+			}
+
+			if (topgain_loss.firstKey() <= 0) {
+				map.addAttribute("top_losser_company",topgain_loss.get(topgain_loss.firstKey()));
+
+				livedataPortfolioComp.clear();
+				bseSensexBOs.clear();
+				bseSensexBOs.add(topgain_loss.get(topgain_loss.firstKey()));
+				livedataPortfolioComp=iCompanyService.getDataForBanners(bseSensexBOs);
+				map.addAttribute("top_losser_company_value",livedataPortfolioComp.get(0).getCurrent_Value());
+				map.addAttribute("top_losser_company_variation",livedataPortfolioComp.get(0).getChang_points());
+				map.addAttribute("top_losser_company_per",livedataPortfolioComp.get(0).getChange_per());
+
+			}else{
+				map.addAttribute("top_losser_company","No Loser");
+			}
+
+
+
+
+
+
+
+			map.addAttribute("networth",networth);
+		}
+
+
+
+		map.addAttribute("sell_data",portfoliobos);
+		return PORTFOLIOHOME;
+	}
+	/**
+	 * PREPARED BY :SANDEEP KUMAR
+	 * NAME        :GET PARTICULAR COMPANY FOR SELL AFTER CLICKING ON SELL BUTTON
+	 * PURPOSE     :TO RETURN THE JSP PAGE CONTAIN PARTICULAR COMPANY FOR SELL AFTER CLICKING ON SELL BUTTON
+	 * */
+
+	@RequestMapping(value = "/selling", method = RequestMethod.POST)
+	public  String getSellByNames(@RequestParam(value = "companyName",required=true) String companyName,HttpServletRequest request,ModelMap map) {
+		HttpSession ses = request.getSession(false);
+
+		UserSessionBO usSessionBO =  (UserSessionBO) ses.getAttribute("sessionBO");
+		String userName = usSessionBO.getUserName();
+		List<BuyStockBO> sellList=iPortfoliodataService.getSellList(companyName,userName);
+		map.addAttribute("sellinglist",sellList);
+		return SELLINGLIST;
+	}   
+
+
+
+
+
+}

@@ -1,0 +1,12 @@
+package com.nivesh.exception;
+
+public class PatternException extends BaseException{
+
+	public PatternException(String errCode,String message) {
+		super(errCode,message);
+	}
+//	public PatternException(String errCode) {
+//		super(errCode);
+//	}
+
+}

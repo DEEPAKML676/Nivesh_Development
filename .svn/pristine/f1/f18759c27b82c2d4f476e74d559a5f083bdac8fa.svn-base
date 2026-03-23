@@ -1,0 +1,115 @@
+package com.nivesh.dao.login;
+
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.util.ArrayList;
+import java.util.List;
+
+import org.springframework.dao.DataAccessException;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.jdbc.core.ResultSetExtractor;
+import org.springframework.jdbc.core.RowMapper;
+import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
+
+import com.nivesh.bo.NewsBO;
+import com.nivesh.bo.UserLogBO;
+import com.nivesh.dao.LoginSqlConstants;
+
+public class DBLoginDaoImpl implements IDBLoginDao {
+
+	private JdbcTemplate jdbcTemplate;
+	private NamedParameterJdbcTemplate npjt;
+
+	public DBLoginDaoImpl(JdbcTemplate jdbcTemplate, NamedParameterJdbcTemplate npjt) {
+		this.jdbcTemplate = jdbcTemplate;
+		this.npjt = npjt;
+	}
+
+	/**
+	 * NAME :SIGNIN VALIDATION PERPOSE :USERNAME & PASSWORD VERIFICATION
+	 */
+	@Override
+	public List<UserLogBO> isUName_Pswd_Authenticate(UserLogBO userLogBO) {
+		List<UserLogBO> list = null;
+		list = jdbcTemplate.query(LoginSqlConstants.SQL_SIGNIN_VALIDATION,
+				new Object[] { userLogBO.getUname(), userLogBO.getPassword() }, new RowMapper<UserLogBO>() {
+
+					@Override
+					public UserLogBO mapRow(ResultSet rs, int rowNumber) throws SQLException {
+						UserLogBO userLogBO = null;
+						userLogBO = new UserLogBO();
+						userLogBO.setUname(rs.getString(1));
+						userLogBO.setPassword(rs.getString(2));
+						userLogBO.setFirst_Login(rs.getString(3));
+						userLogBO.setSubscription(rs.getString("SUBSCRIPTION"));
+						userLogBO.setDuration(rs.getString("DURATION"));
+						userLogBO.setReg_date(rs.getDate("REG_DATE"));
+						return userLogBO;
+					}
+
+				});
+
+		return list;
+	}
+
+	@Override
+	public int create(Object object) {
+		return 0;
+
+	}
+
+	@Override
+	public void update() {
+		// TODO Auto-generated method stub
+
+	}
+
+	@Override
+	public List find() {
+
+		// query using jdbc template
+
+		return null;
+	}
+
+	public List<NewsBO> getNews() {
+
+		return npjt.query(LoginSqlConstants.SQL_NEWS, new NewsResulSetExtractor());
+
+	}
+
+	private class NewsResulSetExtractor implements ResultSetExtractor<List<NewsBO>> {
+		@Override
+		public List<NewsBO> extractData(ResultSet rs) throws SQLException, DataAccessException {
+			List<NewsBO> newsList = null;
+			newsList = new ArrayList<NewsBO>();
+			while (rs.next()) {
+				NewsBO bo = new NewsBO();
+				bo.setSubject(rs.getString(1));
+				newsList.add(bo);
+			}
+
+			return newsList;
+
+		}
+
+	}
+
+	@Override
+	public int delete(String pk) {
+		// TODO Auto-generated method stub
+		return 0;
+	}
+
+
+	@Override
+	public void delete() {
+		// TODO Auto-generated method stub
+		
+	}
+
+	
+	
+	
+
+}

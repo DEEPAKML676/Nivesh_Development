@@ -1,0 +1,19 @@
+package com.nivesh.util;
+
+public interface ApplicationConstant {
+	
+	String AUDIT_ACTION_INSERT="I";
+	String AUDIT_ACTION_UPDATE="U";
+	String ACTIVE="Y";
+	String INACTIVE="N";
+	String COMPANY_CONST="COMPANY";
+	String PARAMETER_CONST="PARAMETER";
+	String NOT_APPLICABLE="NA";
+	String SENDER_MAIL_CODE="SenderMail";
+	String CEO_MAIL_CODE="CEOMail";
+	String TRIAL_DURATION="7 Days";
+	String FIRSTSUBSCRIPTION="Trial";
+	String ADMIN_ROLE="Admin";
+	String OFFICE_ROLE="office";
+
+}

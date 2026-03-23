@@ -1,0 +1,164 @@
+<%@ page language="java" contentType="text/html; charset=ISO-8859-1"
+	pageEncoding="ISO-8859-1"%>
+<%@taglib uri="http://www.springframework.org/tags/form" prefix="form"%>
+<%@taglib uri="http://www.springframework.org/tags" prefix="spring"%>
+<%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core"%>
+<!DOCTYPE html>
+<html ng-app="myApp">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script type="text/javascript"
+	src="<c:url value="/resources/angular/controller/portfolio_controller.js"/>"></script>
+<script type="text/javascript"
+	src="<c:url value="/resources/angular/service/portfolio_service.js"/>"></script>
+
+</head>
+<body>
+	<div class="wrapper">
+		<!-- Content Header (Page header) -->
+		<!-- Main content -->
+		<section class="content" ng-controller="PortfolioController">
+			<div class="page-header" style="margin-top: -5px; margin-left: 20px;">
+				<h3>My Portfolio</h3>
+			</div>
+			<div class="well col-md-5">
+				<div class="row">
+					<div class="col-md-12" style="margin-top: -10px;">
+					<h4 style="margin-bottom: -10px;"><a href="${pageContext.request.contextPath}/companydata/companydatasearch"> <i class="fa fa-plus-square-o" aria-hidden="true"></i> Add Stock</a></h4> <hr></div>
+					
+					<div class="col-md-12"
+						style="margin-top: -10px; margin-bottom: -20px">
+						<h4 style="color: gray;">MY NETWORTH</h4>
+						
+						<h3 style="color: black; font-weight: bolder; margin-top: -5px">
+							<c:if test="${not empty networth }">
+						${networth}
+						</c:if>
+							<c:if test="${empty networth }">
+							0
+							</c:if>
+						</h3>
+					</div>
+				</div>
+				<hr>
+				<div class="row" style="margin-top: -20px">
+					<div class="col-md-6">
+						<h4 style="color: gray;">MAX GAINER</h4>
+						<font color="green" size="4px" style="font-weight: bolder;">${top_gainer_company}
+							<i class="fa fa-chevron-circle-up" aria-hidden="true"></i><br> ${top_gainer_company_value}
+						</font>
+						<h5 style="color: green;">
+						<c:if test="${not empty top_gainer_company_variation }">
+						[${top_gainer_company_variation}(${top_gainer_company_per})]
+						</c:if>
+						</h5>
+					</div>
+
+					<div class="col-md-6">
+						<h4 style="color: gray;">MAX LOSER</h4>
+						<font color="red" size="4px" style="font-weight: bolder;">${top_losser_company}
+							<i class="fa fa-chevron-circle-down" aria-hidden="true"></i><br> ${top_losser_company_value}
+						</font>
+						<c:if test="${not empty top_losser_company_variation }">
+						<h5 style="color: red;">[${top_losser_company_variation}(${top_losser_company_per})]</h5>
+						</c:if>
+					</div>
+				</div>
+			</div>
+
+			<%-- <div class="pull-right">
+				<button type="button" class="btn btn-primary"
+					onclick="location.href='${pageContext.request.contextPath}/companydata/companydatasearch'"
+					value="Buy Stock">Add Stock</button>
+			</div> --%>
+
+			<c:if test="${not empty sell_data}">
+				<div class="row">
+					<div class="col-xs-11">
+						<div class="box box-default">
+							<div class="box-header with-border">
+								<h3 class="box-title">Selling</h3>
+								<div class="box-tools pull-right"></div>
+							</div>
+							<div class="box-body">
+								<form:form class="form-horizontal" method="POST"
+									action="${pageContext.request.contextPath}/companydatas/selling">
+									<table class="table table-bordered table-hover">
+										<thead>
+											<tr>
+												<th>Company Name</th>
+												<th>Date</th>
+												<th>Buy Rate</th>
+												<th>Quantity</th>
+												<th>Current Rate</th>
+												<th>Buy value</th>
+												<th>Holding %</th>
+												<th>Current Value</th>
+												<th>Gain/Loss</th>
+												<th>Appreciation %</th>
+												<th>#</th>
+											</tr>
+										</thead>
+										<tbody>
+											<c:forEach items="${sell_data }" var="data">
+												<c:if test="${data.gain_or_loss<0}">
+													<tr>
+														<td><c:out value="${data.sc_name}" /></td>
+														<td><c:out value="${data.date}" /></td>
+														<td><c:out value="${data.buy_rate}" /></td>
+														<td><c:out value="${data.qunatity}" /></td>
+														<td><c:out value="${data.current_rate}" /></td>
+														<td><c:out value="${data.buy_value}" /></td>
+														<td><c:out value="${data.holding_percentage}" /></td>
+														<td><c:out value="${data.current_value}" /></td>
+														<td style="color: red"><c:out
+																value="${data.gain_or_loss}" /></td>
+														<td style="color: red"><c:out
+																value="${data.appreciation}" /></td>
+
+														<td><input id="${data.sc_name}" type="checkbox"
+															value="${data.sc_name}"
+															ng-checked="selection.indexOf('${data.sc_name}') > -1"
+															ng-click="toggleSelection('${data.sc_name}')" /></td>
+													</tr>
+												</c:if>
+												<c:if test="${data.gain_or_loss>=0}">
+													<tr>
+														<td><c:out value="${data.sc_name}" /></td>
+														<td><c:out value="${data.date}" /></td>
+														<td><c:out value="${data.buy_rate}" /></td>
+														<td><c:out value="${data.qunatity}" /></td>
+														<td><c:out value="${data.current_rate}" /></td>
+														<td><c:out value="${data.buy_value}" /></td>
+														<td><c:out value="${data.holding_percentage}" /></td>
+														<td><c:out value="${data.current_value}" /></td>
+														<td><c:out value="${data.gain_or_loss}" /></td>
+														<td><c:out value="${data.appreciation}" /></td>
+
+														<td><input id="${data.sc_name}" type="checkbox"
+															value="${data.sc_name}"
+															ng-checked="selection.indexOf('${data.sc_name}') > -1"
+															ng-click="toggleSelection('${data.sc_name}')" /></td>
+													</tr>
+												</c:if>
+											</c:forEach>
+										</tbody>
+									</table>
+									<!-- Here inside input hidden box i pass company name when we checked checkbox and that form name we are take as a value in in controller getSellByNames @RequestParam(value = "companyName",required=true) -->
+									<input type="hidden" name="companyName" value="{{flag}}">
+									<button type="submit"
+										class="btn btn-primary pull-right" ng-disabled="checkList()">Sell Stock</button>
+									<!--/.col  -->
+								</form:form>
+							</div>
+						</div>
+					</div>
+				</div>
+			</c:if>
+		</section>
+		<!-- /.content -->
+	</div>
+	<!-- /.content-wrapper -->
+</body>
+</html>

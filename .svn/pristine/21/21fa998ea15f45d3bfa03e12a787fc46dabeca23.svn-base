@@ -1,0 +1,32 @@
+'use strict'
+
+App.controller(
+		'WatchListController',
+		[
+		 '$anchorScroll','$scope',
+		 'WatchListService','$window',
+		 
+		 function($anchorScroll,$scope,WatchListService,$window){
+
+			 $scope.deleteStock =function(companyCodeFromWatchList){
+				 var companyCode=companyCodeFromWatchList;
+				 var deleteUser = $window.confirm('Are you sure to delete this stock ?');
+				 if (deleteUser) {
+						 WatchListService
+						 .deleteWatchList(companyCode)
+						 .then(
+								 function(response) {
+									 if (response==1) {
+										 window.location.reload();
+										 alert("Your stock deleted Successfully");
+									 } else {
+										 alert("Stock deletion failed");
+									 }
+								 });
+				 }
+				 
+			 }
+			 
+			 
+		 }	 
+		 ]);

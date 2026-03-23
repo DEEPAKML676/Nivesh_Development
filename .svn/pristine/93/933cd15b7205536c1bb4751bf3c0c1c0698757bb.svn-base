@@ -1,0 +1,44 @@
+package com.nivesh.controller.login;
+
+import java.util.List;
+
+import javax.servlet.http.HttpServletRequest;
+import javax.servlet.http.HttpSession;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.ModelMap;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.servlet.ModelAndView;
+
+import com.nivesh.bo.LiveBSESensexBO;
+import com.nivesh.service.company.ICompanyService;
+
+@Controller
+@RequestMapping("/logout")
+public class LogoutController {
+
+
+	@Autowired
+	ICompanyService icompanyServices;
+	
+	@RequestMapping("/")
+	public ModelAndView logout(HttpServletRequest request,ModelMap map){
+		HttpSession ses = request.getSession(false);
+		if (ses!=null) {
+			if (ses.getAttribute("sessionBO")!=null) {
+				ses.removeAttribute("sessionBO");
+				ses.invalidate();
+			}}
+		List<LiveBSESensexBO> liveBSEList = icompanyServices.getTickerData();
+		map.addAttribute("LiveBSE", liveBSEList);
+		map.addAttribute("msgg", "Logout Successfully....Thank you for using our website..");
+		LiveBSESensexBO liveBSESensexBO = icompanyServices.getLiveData(LoginController.FIRSTGRAPHCOMPANY);
+		map.addAttribute("CompnyLiveBO", liveBSESensexBO);
+		map.addAttribute("FirstCompny", LoginController.FIRSTGRAPHCOMPANY);
+		return new ModelAndView(LoginController.LOGIN);
+	}
+
+
+	
+}

@@ -1,0 +1,25 @@
+package com.nivesh.dao;
+
+public interface LoginSqlConstants {
+	public static final String SQL_SIGNIN_VALIDATION="SELECT UNAME,PASSWORD,FIRST_LOGIN,SUBSCRIPTION,DURATION,REG_DATE FROM niv_userlog WHERE UNAME=? AND PASSWORD=?";
+	public static final String SQL_NEWS="SELECT TEXT FROM niv_news WHERE ACTIVE='Y'";
+	public static final String INSERT_INTO_niv_userlog="INSERT INTO niv_userlog(UNAME,PASSWORD,ACTIVE,AUDIT_ACTION,AUDIT_DATE_TIME,USERID,SUBSCRIPTION,REG_DATE) VALUES(:uname,:password,:active,:audit_action,:audit_date_time,:userId,:subscription,:reg_date) ";
+	public static final String INSERT_INTO_niv_usermstr="INSERT INTO niv_usermstr(UNAME,FIRSTNAME,LASTNAME,OCCUPATION,ADDRESSLINE,STATE,COUNTRY,PH_NO,EMAIL_ID,ACTIVE,AUDIT_ACTION,AUDIT_DATE_TIME,USERID) VALUES(:uname,:firstname,:lastname,:occupation,:addressLine,:state,:country,:ph_no,:email_id,:active,:audit_action,:audit_date_time,:userId)";
+	public static final String SQL_COMPNAME = "SELECT SC_NAME,SC_CODE,SC_ID,INDUSTRY FROM niv_activecompanylist WHERE SC_NAME LIKE ? OR SC_ID LIKE ? OR SC_CODE LIKE ?;";
+
+	public static final String SQL_COMPANYNAME_FOR_TESTING="SELECT DISTINCT SC_NAME FROM niv_activecompanylist";
+	public static final String SQL_FORGOT_PASSWORD = "SELECT UL.`UNAME`,`EMAIL_ID`,`PASSWORD`  FROM `niv_userlog` UL INNER JOIN  `niv_usermstr` UM ON UL.`UNAME`=UM.`UNAME` WHERE UL.UNAME=?";
+
+	
+	public static final String SQL_CHECK_OLDPASSWORD="SELECT COUNT(*) FROM niv_userlog WHERE UNAME=? AND PASSWORD=?";
+	
+	public static final String SQL_CHANGE_PASSWORD="UPDATE niv_userlog SET PASSWORD =? WHERE UNAME=?";
+	
+	public static final String SQL_GETSENDER_IDPASS="SELECT VALUE1,VALUE2 FROM niv_sysconfig WHERE PARENT_ID=?";
+	public static final String SQL_GETCEO_EMAIL="SELECT VALUE1 FROM niv_sysconfig WHERE PARENT_ID=?";
+	
+	public static final String INSERT_INTO_USERLOG_HISTORY="INSERT INTO niv_userlog_HISTORY (UNAME,LAST_LOGIN_DATE_TIME,IP_ADDR,SYSTEM_NAME)VALUES(?,?,?,?)"; 
+
+    public static final  String SQL_GET_UNAME="SELECT COUNT(*) FROM niv_userlog_HISTORY WHERE UNAME=?";
+    public static final String UPDATE_USERLOG_HISTORY="UPDATE niv_userlog_HISTORY SET LAST_LOGIN_DATE_TIME=?,IP_ADDR=?,SYSTEM_NAME=? WHERE UNAME=?";
+}

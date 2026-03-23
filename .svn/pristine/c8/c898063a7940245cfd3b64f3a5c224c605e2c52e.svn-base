@@ -1,0 +1,57 @@
+package com.nivesh.bo;
+
+import java.io.Serializable;
+
+public class LiveBSESensexBO implements Serializable{
+	
+	private static final long serialVersionUID = 1L;
+	private String companyName;
+	private Float current_Value;
+	private Float chang_points;
+	private Float change_per;
+	private int volume;
+	private Float turnOver;
+	public String getCompanyName() {
+		return companyName;
+	}
+	public void setCompanyName(String companyName) {
+		this.companyName = companyName;
+	}
+	public Float getCurrent_Value() {
+		return current_Value;
+	}
+	public void setCurrent_Value(Float current_Value) {
+		this.current_Value = current_Value;
+	}
+	public Float getChang_points() {
+		return chang_points;
+	}
+	public void setChang_points(Float chang_points) {
+		this.chang_points = chang_points;
+	}
+	public Float getChange_per() {
+		return change_per;
+	}
+	public void setChange_per(Float change_per) {
+		this.change_per = change_per;
+	}
+	public int getVolume() {
+		return volume;
+	}
+	public void setVolume(int volume) {
+		this.volume = volume;
+	}
+	public Float getTurnOver() {
+		return turnOver;
+	}
+	public void setTurnOver(Float turnOver) {
+		this.turnOver = turnOver;
+	}
+	@Override
+	public String toString() {
+		return "LiveBSESensexBO [companyName=" + companyName + ", current_Value=" + current_Value + ", chang_points="
+				+ chang_points + ", change_per=" + change_per + ", volume=" + volume + ", turnOver=" + turnOver + "]";
+	}
+	
+	
+}

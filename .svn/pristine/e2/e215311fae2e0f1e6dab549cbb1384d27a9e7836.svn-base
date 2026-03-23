@@ -1,0 +1,168 @@
+<%@ page language="java" contentType="text/html; charset=ISO-8859-1"
+	pageEncoding="ISO-8859-1"%>
+<%@ taglib uri="http://java.sun.com/jsp/jstl/core" prefix="c"%>
+<!DOCTYPE html PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN" "http://www.w3.org/TR/html4/loose.dtd">
+<html>
+<head>
+<style>
+table, th, td {
+	border: 1px solid red;
+	border-collapse: collapse;
+}
+
+th, td {
+	padding: 5px;
+}
+</style>
+
+</head>
+<body ng-app="myApp">
+	<div class="wrapper">
+		<div class="page-header"
+			style="margin-top: -5px; margin-left: 20px; margin-bottom: -10px">
+			<h3>My Portfolio</h3>
+		</div>
+		<!-- Main content -->
+		<div class="content">
+			<div class="box box-default">
+				<div class="box-header with-border">
+					<h3 class="box-title">Portfolio History</h3>
+				</div>
+
+				<!-- code changes -->
+				<c:if test="${not empty sell_data }">
+				<div class="box box-default">
+					<div class="box-header with-border">
+						<div class="box-body">
+							<table class="table table-bordered table-hover">
+								<thead>
+									<tr style="background-color: #f0ecec;">
+										<th>Capital Short-term Gain</th>
+										<th>Capital Short-term Loss</th>
+										<th>Capital Long-term Gain</th>
+										<th>Capital Long-term Loss</th>
+
+									</tr>
+								</thead>
+								<tbody>
+
+									<c:forEach items="${capital}" var="data">
+
+										<tr>
+											<td><c:out value="${data.capitalshortterm_gain}" /></td>
+											<td><c:out value="${data.capitalshortterm_loss}" /></td>
+											<td><c:out value="${data.capitallongterm_gain}" /></td>
+											<td><c:out value="${data.capitallongterm_loss}" /></td>
+										</tr>
+									</c:forEach>
+								</tbody>
+							</table>
+						</div>
+					</div>
+				</div>
+				
+				<!-- /.box-header -->
+				<div class="box box-default">
+					<div class="box-header with-border">
+						<div class="box-body">
+							<table class="table table-bordered table-hover">
+								<thead>
+									<tr style="background-color: #f0ecec;">
+										<th>Company name</th>
+										<th>Sell Date</th>
+										<th>Sell price</th>
+										<th>No of share</th>
+										<th>Acquisition cost</th>
+										<th>Acquisition date</th>
+										<th>Profit</th>
+										<th>Short-term</th>
+										<th>Long-term</th>
+									</tr>
+								</thead>
+								<tbody>
+									<c:set var="countShort" value="0" scope="page" />
+									<c:set var="countLong" value="0" scope="page" />
+									<c:forEach items="${sell_data }" var="data">
+										<c:if test="${data.long_short_term == 'SHORT'}">
+											<c:set var="countShort" value="${countShort+data.profit}"
+												scope="page" />
+											<tr>
+												<td><c:out value="${data.company_name}" /></td>
+												<td><c:out value="${data.sell_date}" /></td>
+												<td><c:out value="${data.sell_price}" /></td>
+												<td><c:out value="${data.quantity}" /></td>
+												<td><c:out value="${data.acquisition_cost}" /></td>
+												<td><c:out value="${data.acquisition_date}" /></td>
+												<td><c:out value="${data.profit}" /></td>
+												<td><c:out value="${data.long_short_term}" /></td>
+												<td><c:out value="-" /></td>
+											</tr>
+										</c:if>
+
+
+										<c:if test="${data.long_short_term == 'LONG'}">
+											<c:set var="countLong" value="${countLong +data.profit}"
+												scope="page" />
+											<tr>
+												<td><c:out value="${data.company_name}" /></td>
+												<td><c:out value="${data.sell_date}" /></td>
+												<td><c:out value="${data.sell_price}" /></td>
+												<td><c:out value="${data.quantity}" /></td>
+												<td><c:out value="${data.acquisition_cost}" /></td>
+												<td><c:out value="${data.acquisition_date}" /></td>
+												<td><c:out value="${data.profit}" /></td>
+												<td><c:out value="-" /></td>
+												<td><c:out value="${data.long_short_term}" /></td>
+											</tr>
+										</c:if>
+
+									</c:forEach>
+									<tr>
+										<td></td>
+										<td></td>
+										<td></td>
+										<td></td>
+										<td></td>
+										<td></td>
+										<td>Total</td>
+										<td><c:out value="${countShort}" /></td>
+										<td><c:out value="${countLong}" /></td>
+
+									</tr>
+
+								</tbody>
+
+							</table>
+						</div>
+					</div>
+				</div>
+				</c:if>
+				<c:if test="${empty sell_data }">
+					<div class="box box-default">
+						<div class="box-header with-border">
+							<div class="box-body" align="center">
+							<h2 style="color: blue;">You does not sell any stock still now, please sell the stocks and see the history.</h2>
+							</div>
+						</div>
+					</div>
+				</c:if>
+				
+			</div>
+
+
+			<!-- /.box-body -->
+
+			<!-- /.box -->
+		</div>
+
+		<!-- <div class="row"><div class="col-sm-5">
+<div class="dataTables_info" id="example2_info" role="status" aria-live="polite">Showing 1 to 10 of 57 entries</div></div>
+<div class="col-sm-7">
+<div class="dataTables_paginate paging_simple_numbers" id="example2_paginate" style="margin-top:0px;"><ul class="pagination"><li class="paginate_button previous disabled" id="example2_previous" ><a href="#" aria-controls="example2" data-dt-idx="0" tabindex="0">Previous</a></li><li class="paginate_button active"><a href="#" aria-controls="example2" data-dt-idx="1" tabindex="0">1</a></li><li class="paginate_button "><a href="#" aria-controls="example2" data-dt-idx="2" tabindex="0">2</a></li><li class="paginate_button "><a href="#" aria-controls="example2" data-dt-idx="3" tabindex="0">3</a></li><li class="paginate_button "><a href="#" aria-controls="example2" data-dt-idx="4" tabindex="0">4</a></li><li class="paginate_button "><a href="#" aria-controls="example2" data-dt-idx="5" tabindex="0">5</a></li><li class="paginate_button "><a href="#" aria-controls="example2" data-dt-idx="6" tabindex="0">6</a></li><li class="paginate_button next" id="example2_next"><a href="#" aria-controls="example2" data-dt-idx="7" tabindex="0">Next</a></li></ul></div></div>
+</div>              
+   -->
+		<!-- /.content -->
+	</div>
+	<!-- /.content-wrapper -->
+</body>
+</html>
